@@ -1135,7 +1135,7 @@
 
                     <div class="card">
                         <div class="card-head">
-                            <h2><i class="ri-list-check"></i> সব পণ্য তালিকা</h2>
+                            <h2><i class="ri-list-check"></i> সব পণ্য তালিকা (প্রতিটি পণ্যের শেয়ার লিংক)</h2>
                         </div>
                         <div class="table-wrap">
                             <table class="data-table">
@@ -1146,7 +1146,7 @@
                                         <th>ক্যাটাগরি</th>
                                         <th>দাম</th>
                                         <th>স্টক</th>
-                                        <th>অ্যাকশন</th>
+                                        <th>অ্যাকশন ও লিংক</th>
                                     </tr>
                                 </thead>
                                 <tbody id="productsTableBody"></tbody>
@@ -1339,7 +1339,6 @@
             measurementId: "G-PEBS4ZPDSH"
         };
 
-        /* Firestore Rules-এর সাথে মিল রেখে অ্যাডমিন ইমেইল ও পাসওয়ার্ড */
         const ADMIN_CREDENTIALS = {
             email: "ecowisp388@gmail.com",
             passcode: "Aurelia@2026"
@@ -1580,6 +1579,33 @@
         let orders = [];
         let draftSlides = [];
         let activeUploadContext = null;
+
+        function getProductShareUrl(productId) {
+            const baseHref = window.location.href.split('?')[0];
+            const storeUrl = baseHref.replace(/index\.html$/i, 'index_2.html');
+            const urlObj = new URL(storeUrl);
+            urlObj.searchParams.set('product', String(productId));
+            return urlObj.toString();
+        }
+
+        async function copyProductShareLink(product) {
+            const shareUrl = getProductShareUrl(product.id);
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(shareUrl);
+                } else {
+                    const tempInput = document.createElement('input');
+                    tempInput.value = shareUrl;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                }
+                showToast(`"${product.title}"-এর লিংক কপি হয়েছে`);
+            } catch (_) {
+                showToast(`লিংক: ${shareUrl}`);
+            }
+        }
 
         function readStorage(key, fallback) {
             try {
@@ -2370,6 +2396,9 @@
                     <td><span class="pill ${stockNum > 0 ? 'pill-ok' : 'pill-low'}">${stockNum > 0 ? `${stockNum} টি` : 'স্টক শেষ'}</span></td>
                     <td>
                         <div class="action-btns">
+                            <button type="button" class="btn btn-secondary btn-sm copy-link-btn" title="এই পণ্যের শেয়ার লিংক কপি করুন">
+                                <i class="ri-share-forward-line"></i> লিংক
+                            </button>
                             <button type="button" class="btn btn-secondary btn-sm edit-prod-btn">
                                 <i class="ri-edit-line"></i> এডিট
                             </button>
@@ -2379,6 +2408,7 @@
                         </div>
                     </td>
                 `;
+                tr.querySelector('.copy-link-btn').addEventListener('click', () => copyProductShareLink(p));
                 tr.querySelector('.edit-prod-btn').addEventListener('click', () => editProduct(p.id));
                 tr.querySelector('.del-prod-btn').addEventListener('click', () => deleteProduct(p.id));
                 tbody.appendChild(tr);
