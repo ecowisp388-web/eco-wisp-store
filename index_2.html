@@ -1415,6 +1415,7 @@
 
         const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80";
         const ORDERS_STORAGE_KEY = "aurelia_pro_orders";
+        const DEFAULT_WHATSAPP_REDIRECT = "https://wa.me/8801776628459?s=t";
 
         const DEFAULT_CATEGORY_LABELS = {
             electronics: "ইলেকট্রনিক্স",
@@ -1546,7 +1547,7 @@
                 whatsappBtn: "WhatsApp-এ মেসেজ দিন"
             },
             footerDesc: "প্রিমিয়াম পণ্য ও সহজ অনলাইন শপিং অভিজ্ঞতা।",
-            whatsappUrl: "https://wa.me/8801700000000",
+            whatsappUrl: DEFAULT_WHATSAPP_REDIRECT,
             phone: "",
             email: "care@aureliabd.com",
             copyright: "© ২০২৬ AURELIA. সর্বস্বত্ব সংরক্ষিত।"
@@ -1797,7 +1798,7 @@
                 if (featSpans[i] && txt) featSpans[i].textContent = txt;
             });
 
-            const safeWa = sanitizeUrl(siteSettings.whatsappUrl, '');
+            const safeWa = sanitizeUrl(siteSettings.whatsappUrl, DEFAULT_WHATSAPP_REDIRECT);
             const phoneVal = String(siteSettings.phone || '').trim();
             const emailVal = String(siteSettings.email || '').trim();
             const contactItems = [];
@@ -2630,7 +2631,7 @@
         }
 
         function openContactModal() {
-            const safeWa = sanitizeUrl(siteSettings.whatsappUrl, '');
+            const safeWa = sanitizeUrl(siteSettings.whatsappUrl, DEFAULT_WHATSAPP_REDIRECT);
             const phoneVal = String(siteSettings.phone || '').trim();
             const emailVal = String(siteSettings.email || '').trim();
 
@@ -2837,6 +2838,12 @@
             openModal();
         }
 
+        function buildWhatsAppOrderUrl(baseUrl, messageText) {
+            const safeBase = sanitizeUrl(baseUrl, DEFAULT_WHATSAPP_REDIRECT) || DEFAULT_WHATSAPP_REDIRECT;
+            const separator = safeBase.includes('?') ? '&' : '?';
+            return `${safeBase}${separator}text=${encodeURIComponent(messageText)}`;
+        }
+
         async function processOrder(e) {
             e.preventDefault();
             if (!cart.length) {
@@ -2917,42 +2924,36 @@
 
             await saveOrderToAdminStore(orderRecord);
 
-            document.getElementById('modalContent').innerHTML = `
-                <h3 id="modalHeading" style="margin-bottom:14px;">অর্ডার কনফার্ম হয়েছে (#${escapeHtml(orderId)})</h3>
-                <div class="invoice-box">
-                    <div style="margin-bottom:8px;">
-                        <strong>${escapeHtml(name)}</strong> (${escapeHtml(phone)})<br>
-                        <small>বিভাগ: <strong>${escapeHtml(division)}</strong> | উপজেলা: <strong>${escapeHtml(upazila)}</strong></small><br>
-                        <small>${escapeHtml(address)}</small>
-                    </div>
-                    <table class="invoice-table">
-                        <thead><tr><th>পণ্য</th><th>পরিমাণ</th><th>মূল্য</th></tr></thead>
-                        <tbody>
-                            ${orderedItems.map(i => `
-                                <tr>
-                                    <td>${escapeHtml(i.title)} (${escapeHtml(i.variant)})</td>
-                                    <td>${Number(i.qty)}</td>
-                                    <td>৳ ${(Number(i.price) * Number(i.qty)).toLocaleString('bn-BD')}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                    <div style="display:flex; justify-content:space-between; font-weight:800;">
-                        <span>মোট (${escapeHtml(payment)}):</span>
-                        <span style="color:var(--accent);">${escapeHtml(totalText)}</span>
-                    </div>
-                </div>
-                <div style="display:flex; gap:10px; margin-top:16px;">
-                    <button type="button" class="btn-primary modal-close-btn" style="flex:1; justify-content:center;">${escapeHtml(getBtnText('doneBtn'))}</button>
-                </div>
-            `;
+            const itemsSummary = orderedItems
+                .map((i, idx) => `${idx + 1}. ${i.title} (${i.variant}) × ${i.qty} = ৳ ${i.lineTotal.toLocaleString('bn-BD')}`)
+                .join('\n');
 
-            bindModalCloseButtons();
+            const whatsappMessage =
+`নতুন অর্ডার এসেছে (#${orderId})
+--------------------------
+নাম: ${name}
+মোবাইল: ${phone}
+বিভাগ: ${division}
+উপজেলা: ${upazila}
+ঠিকানা: ${address}
+পেমেন্ট: ${payment}
+
+পণ্যসমূহ:
+${itemsSummary}
+
+সাবটোটাল: ৳ ${subtotal.toLocaleString('bn-BD')}
+ডেলিভারি চার্জ: ৳ ${shipping.toLocaleString('bn-BD')}
+সর্বমোট বিল: ${totalText}
+--------------------------`;
+
+            const targetWhatsappUrl = buildWhatsAppOrderUrl(siteSettings.whatsappUrl, whatsappMessage);
 
             cart = [];
             saveAndUpdateCart();
             orderedProductIds.forEach(syncProductCardStockUI);
-            showToast(`অর্ডার #${orderId} অ্যাডমিন প্যানেলে পাঠানো হয়েছে`);
+            showToast("অর্ডার কনফার্ম হয়েছে, WhatsApp-এ যাওয়া হচ্ছে...");
+
+            window.location.href = targetWhatsappUrl;
         }
 
         function openDrawer(drawerId) {
