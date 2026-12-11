@@ -635,6 +635,13 @@
             scroll-margin-top: 110px;
         }
 
+        .product-card.shared-highlight {
+            border-color: var(--accent);
+            outline: 2px solid var(--accent);
+            outline-offset: 5px;
+            box-shadow: 0 14px 32px rgba(225, 29, 72, 0.18);
+        }
+
         @keyframes cardReveal {
             to {
                 opacity: 1;
@@ -654,6 +661,30 @@
             border-radius: 8px;
             z-index: 4;
             pointer-events: none;
+        }
+
+        .share-product-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            z-index: 4;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .share-product-btn:hover {
+            background: var(--accent);
+            color: #ffffff;
+            transform: scale(1.06);
         }
 
         .product-img-wrap {
@@ -1134,26 +1165,6 @@
             font-size: 0.94rem;
         }
 
-        .invoice-box {
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 20px;
-            background: var(--bg-muted);
-        }
-
-        .invoice-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 14px 0;
-            font-size: 0.88rem;
-        }
-
-        .invoice-table th, .invoice-table td {
-            padding: 10px;
-            border-bottom: 1px solid var(--border-color);
-            text-align: left;
-        }
-
         .toast {
             position: fixed;
             bottom: 24px;
@@ -1562,6 +1573,88 @@
         let activeCardSlideIndex = {};
         let lastFocusedElement = null;
         let toastTimer = null;
+        let hasOpenedSharedLinkProduct = false;
+
+        function buildProductShareUrl(productId) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('product', String(productId));
+            return url.toString();
+        }
+
+        async function shareProductLink(product) {
+            if (!product) return;
+            const shareUrl = buildProductShareUrl(product.id);
+            const shareTitle = `${product.title} | ${siteSettings.brandName || 'AURELIA'}`;
+            const shareText = `${product.title} — ৳ ${Number(product.price || 0).toLocaleString('bn-BD')}`;
+
+            try {
+                if (navigator.share) {
+                    await navigator.share({
+                        title: shareTitle,
+                        text: shareText,
+                        url: shareUrl
+                    });
+                    showToast("পণ্যটির লিংক শেয়ার করা হয়েছে");
+                    return;
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(shareUrl);
+                    showToast("পণ্যটির লিংক কপি হয়েছে");
+                    return;
+                }
+            } catch (_) {}
+
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast("পণ্যটির লিংক কপি হয়েছে");
+        }
+
+        function openSharedProductFromUrl() {
+            if (hasOpenedSharedLinkProduct) return;
+            const params = new URLSearchParams(window.location.search);
+            const rawId = params.get('product');
+            if (!rawId) return;
+
+            const matchedProduct = productsData.find(p => String(p.id) === String(rawId));
+            if (!matchedProduct) return;
+
+            hasOpenedSharedLinkProduct = true;
+            currentCategory = 'all';
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const isAll = btn.dataset.cat === 'all';
+                btn.classList.toggle('active', isAll);
+                btn.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+            });
+
+            const slider = document.getElementById('priceRange');
+            const prodPrice = Number(matchedProduct.price || 0);
+            if (slider && prodPrice > Number(slider.value)) {
+                slider.value = prodPrice;
+                document.getElementById('priceRangeVal').innerText = `৳ ${Number(slider.value).toLocaleString('bn-BD')}`;
+                updateSliderFill(slider);
+            }
+
+            filterProductsFast();
+
+            setTimeout(() => {
+                const cardEl = document.querySelector(`.product-card[data-id="${matchedProduct.id}"]`);
+                if (cardEl) {
+                    cardEl.classList.add('shared-highlight');
+                    cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(() => cardEl.classList.remove('shared-highlight'), 2800);
+                }
+                openDetailModal(matchedProduct.id, 0);
+            }, 220);
+        }
 
         function safeReadStorage(key, fallback) {
             try {
@@ -1607,6 +1700,7 @@
                     syncPriceSliderBounds();
                     filterProductsFast();
                     updateCartUI();
+                    openSharedProductFromUrl();
                 }
             } catch (_) {}
         }
@@ -2303,6 +2397,14 @@
                 dotEl.addEventListener('click', (e) => goToCardSlide(product.id, sIdx, e, cardEl));
             });
 
+            const shareBtn = cardEl.querySelector('.share-product-btn');
+            if (shareBtn) {
+                shareBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    shareProductLink(product);
+                });
+            }
+
             const addBtn = cardEl.querySelector('.add-cart-btn');
             if (addBtn) {
                 addBtn.addEventListener('click', () => addToCart(product.id));
@@ -2328,6 +2430,9 @@
 
             article.innerHTML = `
                 ${product.badge ? `<span class="product-badge">${escapeHtml(product.badge)}</span>` : ''}
+                <button type="button" class="share-product-btn" title="পণ্যটি শেয়ার করুন" aria-label="${escapeHtml(product.title)} শেয়ার করুন">
+                    <i class="ri-share-forward-line"></i>
+                </button>
 
                 <div class="product-img-wrap ${product.isCutout ? 'cutout-mode' : ''}" style="--stage-bg: ${escapeHtml(stageBg)};">
                     <div class="card-slider-track" data-product-id="${product.id}">
@@ -2608,9 +2713,15 @@
                             ৳ ${Number(p.price).toLocaleString('bn-BD')}
                         </div>
                         <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:18px;">${escapeHtml(p.desc)}</p>
-                        <button type="button" class="btn-primary" style="width:100%; justify-content:center;" id="modalAddBtn" ${isOutOfStock ? 'disabled' : ''}>
-                            <i class="ri-shopping-bag-line"></i> ${escapeHtml(addBagLabel)}
-                        </button>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button type="button" class="btn-primary" style="flex:1; justify-content:center;" id="modalAddBtn" ${isOutOfStock ? 'disabled' : ''}>
+                                <i class="ri-shopping-bag-line"></i> ${escapeHtml(addBagLabel)}
+                            </button>
+                            <button type="button" class="rotate-side-btn" style="padding:10px 16px;" id="modalShareBtn">
+                                <i class="ri-share-forward-line"></i>
+                                <span>শেয়ার</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             `;
@@ -2620,6 +2731,7 @@
 
             document.getElementById('rotateFrontBtn').addEventListener('click', () => setProduct3DSide('front'));
             document.getElementById('rotateBackBtn').addEventListener('click', () => setProduct3DSide('back'));
+            document.getElementById('modalShareBtn').addEventListener('click', () => shareProductLink(p));
 
             document.getElementById('modalAddBtn').addEventListener('click', () => {
                 if (isOutOfStock) return;
@@ -3053,6 +3165,7 @@ ${itemsSummary}
         syncPriceSliderBounds();
         updateCartUI();
         scheduleCenterProductZoom();
+        openSharedProductFromUrl();
         hydrateFromFirestoreIfAvailable();
     </script>
 </body>
