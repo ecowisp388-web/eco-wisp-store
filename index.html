@@ -37,7 +37,7 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Hind+Siliguri', sans-serif;
             background: var(--bg-body);
             color: var(--text-main);
             line-height: 1.55;
@@ -863,7 +863,7 @@
             </nav>
 
             <div class="sidebar-foot">
-                <a href="index_2_4.html" data-shop-link="1" target="_blank" rel="noopener noreferrer" class="sidebar-link">
+                <a href="./index_2_4.html" data-shop-link="1" class="sidebar-link">
                     <i class="ri-external-link-line"></i>
                     <span>লাইভ ওয়েবসাইট দেখুন</span>
                 </a>
@@ -898,7 +898,7 @@
                         <i class="ri-refresh-line"></i>
                         <span>অর্ডার রিফ্রেশ</span>
                     </button>
-                    <a href="index_2_4.html" data-shop-link="1" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                    <a href="./index_2_4.html" data-shop-link="1" class="btn btn-secondary btn-sm">
                         <i class="ri-store-2-line"></i>
                         <span>শপ দেখুন</span>
                     </a>
@@ -1594,31 +1594,25 @@
         let draftSlides = [];
         let activeUploadContext = null;
 
-        /* কাস্টমার শপ পেজের সঠিক বেস URL বের করে (index_2_4.html) */
+        /* একই ফোল্ডারে থাকা কাস্টমার শপ ফাইল (./index_2_4.html) */
+        const SHOP_FILE_NAME = "./index_2_4.html";
+
         function getStorefrontBaseUrl() {
             try {
-                const urlObj = new URL(window.location.href);
-                urlObj.search = '';
-                urlObj.hash = '';
-                if (/\/[^/]+\.html$/i.test(urlObj.pathname)) {
-                    urlObj.pathname = urlObj.pathname.replace(/\/[^/]+\.html$/i, '/index_2_4.html');
-                } else {
-                    urlObj.pathname = urlObj.pathname.replace(/\/?$/, '/index_2_4.html');
-                }
-                return urlObj.toString();
+                return new URL(SHOP_FILE_NAME, window.location.href).toString();
             } catch (_) {
-                return 'index_2_4.html';
+                return SHOP_FILE_NAME;
             }
         }
 
         function syncStorefrontLinks() {
-            const shopUrl = getStorefrontBaseUrl();
             document.querySelectorAll('[data-shop-link="1"]').forEach(el => {
-                el.setAttribute('href', shopUrl);
+                el.setAttribute('href', SHOP_FILE_NAME);
+                el.removeAttribute('target');
+                el.removeAttribute('rel');
             });
         }
 
-        /* কাস্টমার শপ পেজের সাথে ?product=<id> লিংক তৈরি করে */
         function getProductShareUrl(productId) {
             const safeId = String(productId ?? '').trim();
             try {
@@ -1626,7 +1620,7 @@
                 urlObj.searchParams.set('product', safeId);
                 return urlObj.toString();
             } catch (_) {
-                return `index_2_4.html?product=${encodeURIComponent(safeId)}`;
+                return `${SHOP_FILE_NAME}?product=${encodeURIComponent(safeId)}`;
             }
         }
 
@@ -2440,7 +2434,7 @@
                     <td>
                         <strong>${escapeHtml(p.title)}</strong>
                         <div style="font-size:0.74rem; color:var(--text-muted); word-break:break-all; margin-top:2px;">
-                            <a href="${escapeHtml(shareHref)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:underline;">
+                            <a href="${escapeHtml(shareHref)}" style="color:var(--accent); text-decoration:underline;">
                                 ${escapeHtml(shareHref)}
                             </a>
                         </div>
