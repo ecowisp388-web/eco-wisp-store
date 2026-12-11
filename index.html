@@ -37,7 +37,7 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', 'Hind+Siliguri', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
             background: var(--bg-body);
             color: var(--text-main);
             line-height: 1.55;
@@ -863,7 +863,7 @@
             </nav>
 
             <div class="sidebar-foot">
-                <a href="index_2_3.html" data-shop-link="1" target="_blank" rel="noopener noreferrer" class="sidebar-link">
+                <a href="index_2_4.html" data-shop-link="1" target="_blank" rel="noopener noreferrer" class="sidebar-link">
                     <i class="ri-external-link-line"></i>
                     <span>লাইভ ওয়েবসাইট দেখুন</span>
                 </a>
@@ -898,7 +898,7 @@
                         <i class="ri-refresh-line"></i>
                         <span>অর্ডার রিফ্রেশ</span>
                     </button>
-                    <a href="index_2_3.html" data-shop-link="1" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                    <a href="index_2_4.html" data-shop-link="1" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
                         <i class="ri-store-2-line"></i>
                         <span>শপ দেখুন</span>
                     </a>
@@ -1594,16 +1594,20 @@
         let draftSlides = [];
         let activeUploadContext = null;
 
-        /* কাস্টমার শপ পেজের সঠিক বেস URL বের করে (index_4.html এর বদলে index_2_3.html) */
+        /* কাস্টমার শপ পেজের সঠিক বেস URL বের করে (index_2_4.html) */
         function getStorefrontBaseUrl() {
             try {
                 const urlObj = new URL(window.location.href);
                 urlObj.search = '';
                 urlObj.hash = '';
-                urlObj.pathname = urlObj.pathname.replace(/index_4\.html$/i, 'index_2_3.html');
+                if (/\/[^/]+\.html$/i.test(urlObj.pathname)) {
+                    urlObj.pathname = urlObj.pathname.replace(/\/[^/]+\.html$/i, '/index_2_4.html');
+                } else {
+                    urlObj.pathname = urlObj.pathname.replace(/\/?$/, '/index_2_4.html');
+                }
                 return urlObj.toString();
             } catch (_) {
-                return 'index_2_3.html';
+                return 'index_2_4.html';
             }
         }
 
@@ -1622,7 +1626,7 @@
                 urlObj.searchParams.set('product', safeId);
                 return urlObj.toString();
             } catch (_) {
-                return `index_2_3.html?product=${encodeURIComponent(safeId)}`;
+                return `index_2_4.html?product=${encodeURIComponent(safeId)}`;
             }
         }
 
