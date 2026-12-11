@@ -806,7 +806,7 @@
             <form id="adminLoginForm">
                 <div class="field">
                     <label for="adminLoginEmail">অ্যাডমিন ইমেইল</label>
-                    <input type="email" id="adminLoginEmail" required autocomplete="username" placeholder="admin@aureliabd.com">
+                    <input type="email" id="adminLoginEmail" required autocomplete="username" placeholder="ecowisp388@gmail.com">
                 </div>
                 <div class="field">
                     <label for="adminLoginPassword">পাসওয়ার্ড</label>
@@ -1339,9 +1339,9 @@
             measurementId: "G-PEBS4ZPDSH"
         };
 
-        /* নিজের পছন্দমতো অ্যাডমিন ইমেইল ও পাসওয়ার্ড এখানে সেট করে নিন */
+        /* Firestore Rules-এর সাথে মিল রেখে অ্যাডমিন ইমেইল ও পাসওয়ার্ড */
         const ADMIN_CREDENTIALS = {
-            email: "admin@aureliabd.com",
+            email: "ecowisp388@gmail.com",
             passcode: "Aurelia@2026"
         };
         const ADMIN_SESSION_KEY = "aurelia_admin_unlocked_v1";
@@ -1612,7 +1612,7 @@
                 }
             } catch (_) {
                 if (notifySuccess) {
-                    showToast("লোকাল সেভ হয়েছে; Firestore সিঙ্ক যাচাই করুন", true);
+                    showToast("লোকাল সেভ হয়েছে; Firestore Rules ও লগইন যাচাই করুন", true);
                 }
             }
         }
