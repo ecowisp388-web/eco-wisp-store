@@ -1,0 +1,3058 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <title>AURELIA | প্রিমিয়াম স্টোর</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent: #e11d48;
+            --accent-hover: #be123c;
+            --accent-soft: rgba(225, 29, 72, 0.1);
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.96);
+            --bg-muted: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 4px 12px rgba(0,0,0,0.03);
+            --shadow-md: 0 12px 30px rgba(0,0,0,0.07);
+            --shadow-lg: 0 24px 48px rgba(0,0,0,0.12);
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --container-width: 1380px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overscroll-behavior-y: auto;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.55;
+            overflow-x: hidden;
+        }
+
+        body.search-page-open {
+            overflow: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; cursor: pointer; border: none; outline: none; background: none; color: inherit; }
+        img { max-width: 100%; display: block; }
+
+        .search-back-btn,
+        .full-search-form input,
+        .search-clear-btn,
+        .full-search-go-btn {
+            outline: none !important;
+            box-shadow: none !important;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :is(a, button, input, select, [tabindex]):not(.search-clear-btn):not(.full-search-go-btn):not(.search-back-btn):not(.full-search-form *):focus-visible {
+            outline: 2.5px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 22px;
+        }
+
+        /* Header */
+        header {
+            background: var(--bg-glass);
+            backdrop-filter: blur(18px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 74px;
+            gap: 12px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .logo i { color: var(--accent); font-size: 1.9rem; }
+
+        .logo-custom-img {
+            height: 36px;
+            width: auto;
+            max-width: 140px;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: var(--bg-muted);
+            color: var(--text-main);
+            flex-shrink: 0;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--accent);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            border: 2px solid var(--bg-card);
+            pointer-events: none;
+        }
+
+        /* ফুল-স্ক্রিন সার্চ ইন্টারফেস */
+        .full-search-page {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-body);
+            z-index: 1900;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(14px);
+            transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s ease;
+        }
+
+        .full-search-page.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .full-search-topbar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 18px;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .full-search-topbar-inner {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            color: var(--text-main);
+            background: var(--bg-muted);
+            flex-shrink: 0;
+            border: none !important;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .search-back-btn:hover {
+            background: var(--border-color);
+        }
+
+        .full-search-form {
+            flex: 1;
+            height: 44px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .full-search-form input {
+            flex: 1;
+            height: 100%;
+            border: none !important;
+            background: transparent;
+            color: var(--text-main);
+            font-size: 0.96rem;
+            padding: 0 10px 0 14px;
+            min-width: 0;
+        }
+
+        .search-clear-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            color: var(--text-muted);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            margin-right: 4px;
+            border: none !important;
+            background: transparent !important;
+        }
+
+        .full-search-form.has-text .search-clear-btn {
+            display: inline-flex;
+        }
+
+        .search-clear-btn:hover {
+            background: var(--bg-muted) !important;
+            color: var(--text-main);
+        }
+
+        .full-search-go-btn {
+            height: 100%;
+            padding: 0 20px;
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            border: none !important;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .full-search-go-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .full-search-go-btn:active {
+            transform: scale(0.97);
+        }
+
+        .full-search-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 18px 40px;
+            scroll-behavior: smooth;
+            overscroll-behavior-y: contain;
+        }
+
+        .full-search-content {
+            max-width: var(--container-width);
+            margin: 0 auto;
+        }
+
+        .search-section-block {
+            max-width: 960px;
+            margin: 0 auto 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .search-section-title {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .search-clear-history-btn {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .search-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .search-chip {
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: var(--bg-muted);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .search-chip:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        /* Hero Banner Carousel */
+        .hero { padding: 18px 0 14px; }
+
+        .hero-carousel {
+            position: relative;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            background: #090d16;
+            touch-action: pan-y;
+        }
+
+        .hero-track {
+            display: flex;
+            width: 100%;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .hero-slide {
+            flex: 0 0 100%;
+            width: 100%;
+            position: relative;
+            min-height: 225px;
+            padding: 36px 40px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+        }
+
+        .hero-slide::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, rgba(9, 13, 22, 0.88) 0%, rgba(15, 23, 42, 0.58) 55%, rgba(15, 23, 42, 0.25) 100%);
+            z-index: 1;
+        }
+
+        .hero-slide-content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #fda4af;
+        }
+
+        .hero-slide h1, .hero-slide h2 {
+            font-size: 2rem;
+            line-height: 1.22;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .hero-slide p {
+            color: #e2e8f0;
+            font-size: 0.96rem;
+        }
+
+        .hero-dots {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 7px;
+            z-index: 4;
+            background: rgba(15, 23, 42, 0.55);
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+
+        .hero-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.45);
+            transition: all 0.25s ease;
+        }
+
+        .hero-dot.active {
+            width: 22px;
+            background: var(--accent);
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent);
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); }
+        .btn-primary:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Trust Features Bar */
+        .features-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .feature-pill {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-sm);
+            pointer-events: none;
+        }
+
+        .feature-pill i {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .feature-pill span {
+            font-size: 0.84rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Filter & Price Toolbar */
+        .catalog-controls {
+            background: var(--bg-card);
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: var(--shadow-sm);
+            scroll-margin-top: 90px;
+        }
+
+        .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            background: var(--bg-muted);
+            transition: background-color 0.2s ease, color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .price-range-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            user-select: none;
+        }
+
+        .price-display {
+            min-width: 155px;
+            display: inline-block;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .price-range-wrap input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 190px;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(to right, var(--accent) 100%, var(--border-color) 100%);
+            outline: none;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .price-range-wrap input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(225, 29, 72, 0.35);
+            cursor: grab;
+        }
+
+        .price-range-wrap input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(225, 29, 72, 0.35);
+            cursor: grab;
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 50px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border-color);
+            overflow: hidden;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.32s ease, outline-color 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+            outline: 1.5px solid transparent;
+            outline-offset: 6px;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: cardReveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            scroll-margin-top: 110px;
+        }
+
+        @keyframes cardReveal {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .product-img-wrap {
+            position: relative;
+            width: 100%;
+            height: 235px;
+            background: var(--stage-bg, #f1f5f9);
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .card-slider-track {
+            display: flex;
+            flex-wrap: nowrap;
+            width: 100%;
+            height: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .card-slider-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .card-slide-item {
+            flex: 0 0 100%;
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            scroll-snap-align: center;
+            scroll-snap-stop: always;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .card-slide-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0;
+            transform: scale(1);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .product-card.scroll-center-zoom {
+            border-color: rgba(225, 29, 72, 0.55);
+            outline: 1.5px solid var(--accent);
+            outline-offset: 6px;
+            box-shadow: 0 14px 28px rgba(225, 29, 72, 0.12);
+        }
+
+        .product-card.scroll-center-zoom .card-slide-item img {
+            transform: scale(1.06);
+        }
+
+        .product-img-wrap.cutout-mode .card-slide-item img {
+            object-fit: contain;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .product-card:hover {
+                transform: translateY(-3px);
+                border-color: rgba(225, 29, 72, 0.35);
+            }
+
+            .product-card:hover .card-slide-item img {
+                transform: scale(1.06);
+            }
+        }
+
+        .card-slide-dots {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+            background: rgba(15, 23, 42, 0.55);
+            padding: 4px 8px;
+            border-radius: 999px;
+            z-index: 3;
+            pointer-events: auto;
+        }
+
+        .card-slide-dot {
+            width: 7px;
+            height: 7px;
+            padding: 0;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.55);
+            transition: all 0.2s ease;
+        }
+
+        .card-slide-dot.active {
+            width: 16px;
+            background: #ffffff;
+        }
+
+        .product-info {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .product-meta-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .product-cat {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .stock-tag.out-of-stock {
+            font-size: 0.74rem;
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        .product-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .product-bottom {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .price-wrap { display: flex; flex-direction: column; }
+        .current-price { font-size: 1.1rem; font-weight: 800; }
+        .old-price { font-size: 0.8rem; color: var(--text-muted); text-decoration: line-through; }
+
+        .add-cart-btn {
+            background: var(--text-main);
+            color: var(--bg-card);
+            padding: 9px 16px;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .add-cart-btn:hover { background: var(--accent); color: #ffffff; }
+        .add-cart-btn:disabled {
+            background: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        /* Drawers */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 9, 19, 0.65);
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .drawer-backdrop.open { opacity: 1; visibility: visible; }
+
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            right: -440px;
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            background: var(--bg-card);
+            z-index: 2001;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -12px 0 32px rgba(0,0,0,0.2);
+            transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .side-drawer.open { right: 0; }
+
+        .drawer-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .drawer-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            scroll-behavior: smooth;
+            overscroll-behavior-y: contain;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .cart-item img {
+            width: 68px;
+            height: 68px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: var(--bg-muted);
+        }
+
+        .cart-item-details { flex: 1; }
+        .cart-item-title { font-weight: 700; font-size: 0.92rem; }
+        .cart-item-variant { font-size: 0.78rem; color: var(--text-muted); }
+        .cart-item-price { color: var(--accent); font-weight: 700; font-size: 0.94rem; margin: 4px 0 8px; }
+
+        .qty-controls { display: flex; align-items: center; gap: 10px; }
+        .qty-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: var(--bg-muted);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qty-btn:hover { background: var(--accent); color: #ffffff; }
+
+        .drawer-footer {
+            padding: 18px 22px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-muted);
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        .subtotal-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin: 10px 0 14px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: var(--accent);
+            color: #ffffff;
+            padding: 13px;
+            border-radius: 11px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            transition: background-color 0.2s ease;
+        }
+
+        .checkout-btn:hover { background: var(--accent-hover); }
+
+        /* Modal & 3D Product Flip Viewer */
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -46%) scale(0.96);
+            background: var(--bg-card);
+            width: 92%;
+            max-width: 820px;
+            border-radius: var(--radius-lg);
+            z-index: 2002;
+            padding: 28px;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            scroll-behavior: smooth;
+        }
+
+        .modal.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .modal-viewer-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-3d-stage {
+            position: relative;
+            border-radius: var(--radius-md);
+            height: 320px;
+            background: var(--modal-stage-bg, #f1f5f9);
+            perspective: 1100px;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        .modal-3d-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .modal-3d-card.show-back {
+            transform: rotateY(180deg);
+        }
+
+        .modal-3d-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .modal-3d-face.back {
+            transform: rotateY(180deg);
+        }
+
+        .modal-3d-face img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-3d-stage.cutout-mode .modal-3d-face img {
+            object-fit: contain;
+        }
+
+        .modal-3d-side-tag {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(15, 23, 42, 0.72);
+            color: #ffffff;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .modal-3d-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .rotate-side-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-muted);
+            color: var(--text-main);
+            border: 1.5px solid var(--border-color);
+            font-size: 0.86rem;
+            font-weight: 700;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .rotate-side-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .rotate-side-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .rotate-side-btn:active {
+            transform: scale(0.98);
+        }
+
+        .modal-stock-badge.out {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--danger);
+            margin-bottom: 12px;
+        }
+
+        .whatsapp-contact-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #16a34a;
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .whatsapp-contact-btn:hover {
+            background: #15803d;
+            transform: translateY(-2px);
+        }
+
+        .checkout-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 5px; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-muted);
+            color: var(--text-main);
+            font-size: 0.94rem;
+        }
+
+        .invoice-box {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            background: var(--bg-muted);
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 0.88rem;
+        }
+
+        .invoice-table th, .invoice-table td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 3000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        footer {
+            background: #060913;
+            color: #cbd5e1;
+            padding: 45px 0 22px;
+            border-top: 1px solid #1e293b;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 28px;
+        }
+
+        .footer-col h4 { color: #ffffff; font-size: 1.05rem; margin-bottom: 14px; }
+        .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 0.9rem; }
+        .footer-bottom { border-top: 1px solid #1e293b; padding-top: 18px; text-align: center; font-size: 0.86rem; }
+
+        @media (max-width: 1100px) {
+            .products-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 860px) {
+            header {
+                backdrop-filter: none;
+                background: rgba(255, 255, 255, 0.98);
+            }
+            .features-bar { grid-template-columns: repeat(2, 1fr); }
+            .products-grid { grid-template-columns: repeat(2, 1fr); }
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            header {
+                backdrop-filter: none;
+                background: rgba(255, 255, 255, 0.99);
+            }
+            .nav-wrapper { height: 68px; gap: 6px; }
+            .logo { font-size: 1.38rem; }
+            .logo-custom-img { height: 30px; max-width: 115px; }
+            .nav-actions { gap: 5px; }
+            .icon-btn { width: 36px; height: 36px; font-size: 1.08rem; }
+            .full-search-go-btn { padding: 0 13px; font-size: 0.84rem; }
+            .full-search-go-btn span { display: none; }
+            .hero-slide { padding: 26px 22px; min-height: 185px; }
+            .hero-slide h1, .hero-slide h2 { font-size: 1.5rem; }
+            .features-bar { grid-template-columns: 1fr 1fr; }
+            .products-grid { grid-template-columns: 1fr; }
+            .modal-grid { grid-template-columns: 1fr; }
+            .modal-3d-stage { height: 270px; }
+            .checkout-row-2 { grid-template-columns: 1fr; gap: 0; }
+            .price-range-wrap { width: 100%; justify-content: space-between; }
+            .price-range-wrap input[type="range"] { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container nav-wrapper">
+            <a href="#top" class="logo" id="top">
+                <span id="headerLogoMark"><i class="ri-vip-diamond-fill"></i></span>
+                <span id="headerBrandText">AURELIA</span>
+            </a>
+
+            <div class="nav-actions">
+                <button type="button" class="icon-btn" id="openSearchPageBtn" title="খুঁজুন" aria-label="খুঁজুন">
+                    <i class="ri-search-line"></i>
+                </button>
+
+                <button type="button" class="icon-btn" id="contactBtn" title="যোগাযোগ" aria-label="যোগাযোগ">
+                    <i class="ri-customer-service-2-line"></i>
+                </button>
+
+                <button type="button" class="icon-btn" id="openCartBtn" title="শপিং ব্যাগ" aria-label="শপিং ব্যাগ">
+                    <i class="ri-shopping-bag-3-line"></i>
+                    <span class="badge" id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ফুল-স্ক্রিন সার্চ ইন্টারফেস -->
+    <div class="full-search-page" id="fullSearchPage" role="dialog" aria-modal="true" aria-labelledby="searchPageHeading">
+        <span id="searchPageHeading" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">পণ্য অনুসন্ধান</span>
+        <div class="full-search-topbar">
+            <div class="full-search-topbar-inner">
+                <button type="button" class="search-back-btn" id="searchBackBtn" title="ফিরে যান" aria-label="ফিরে যান">
+                    <i class="ri-arrow-left-line"></i>
+                </button>
+                <form class="full-search-form" id="searchForm">
+                    <input type="text" id="searchInput" placeholder="AURELIA-তে আপনার পছন্দের পণ্য খুঁজুন..." aria-label="পণ্য খুঁজুন" autocomplete="off">
+                    <button type="button" class="search-clear-btn" id="searchClearBtn" title="মুছুন" aria-label="সার্চ লেখা মুছুন">
+                        <i class="ri-close-circle-fill"></i>
+                    </button>
+                    <button type="submit" class="full-search-go-btn" aria-label="সার্চ করুন">
+                        <i class="ri-search-line"></i>
+                        <span id="searchGoBtnLabel">খুঁজুন</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="full-search-body">
+            <div class="full-search-content" id="fullSearchBodyContent"></div>
+        </div>
+    </div>
+
+    <!-- হিরো ব্যানার ক্যারোসেল -->
+    <section class="hero" aria-label="ফিচার্ড ব্যানার">
+        <div class="container">
+            <div class="hero-carousel" id="heroCarousel">
+                <div class="hero-track" id="heroTrack"></div>
+                <div class="hero-dots" id="heroDots"></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="features-bar" id="featuresBar" tabindex="-1">
+            <div class="feature-pill" tabindex="-1">
+                <i class="ri-truck-line"></i>
+                <span>দ্রুত হোম ডেলিভারি</span>
+            </div>
+            <div class="feature-pill" tabindex="-1">
+                <i class="ri-verified-badge-line"></i>
+                <span>১০০% অরিজিনাল</span>
+            </div>
+            <div class="feature-pill" tabindex="-1">
+                <i class="ri-secure-payment-line"></i>
+                <span>ক্যাশ ও ডিজিটাল পে</span>
+            </div>
+            <div class="feature-pill" tabindex="-1">
+                <i class="ri-exchange-funds-line"></i>
+                <span>৭ দিনের রিটার্ন</span>
+            </div>
+        </div>
+    </div>
+
+    <main class="container" id="shop">
+        <div class="catalog-controls" id="catalogControls">
+            <div class="filter-tabs" id="filterTabs" role="group" aria-label="ক্যাটাগরি ফিল্টার"></div>
+
+            <div class="price-range-wrap">
+                <span class="price-display">সর্বোচ্চ দাম: <strong id="priceRangeVal" style="color:var(--accent);">৳ ৬,৫০০</strong></span>
+                <input type="range" id="priceRange" min="0" max="6500" step="1" value="6500" aria-label="সর্বোচ্চ দাম ফিল্টার">
+            </div>
+        </div>
+
+        <div class="products-grid" id="productsGrid"></div>
+    </main>
+
+    <div class="drawer-backdrop" id="backdrop"></div>
+
+    <aside class="side-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
+        <div class="drawer-header">
+            <h3 id="cartDrawerTitle"><i class="ri-shopping-bag-3-line" style="color:var(--accent);"></i> শপিং ব্যাগ</h3>
+            <button type="button" class="close-overlay-btn" style="font-size:1.5rem;" aria-label="শপিং ব্যাগ বন্ধ করুন"><i class="ri-close-line"></i></button>
+        </div>
+        <div class="drawer-items" id="cartItemsContainer"></div>
+        <div class="drawer-footer">
+            <div class="summary-line">
+                <span>সাবটোটাল:</span>
+                <span id="cartSubtotal">৳ ০</span>
+            </div>
+            <div class="summary-line">
+                <span>ডেলিভারি চার্জ:</span>
+                <span id="cartShipping">৳ ৮০</span>
+            </div>
+            <div class="subtotal-row">
+                <span>সর্বমোট বিল:</span>
+                <span id="cartTotal" style="color:var(--accent);">৳ ০</span>
+            </div>
+            <button type="button" class="checkout-btn" id="openCheckoutBtn">চেকআউট সম্পন্ন করুন &rarr;</button>
+        </div>
+    </aside>
+
+    <div class="modal" id="dynamicModal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+        <div id="modalContent"></div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <i class="ri-checkbox-circle-fill" style="color:var(--success); font-size:1.3rem;"></i>
+        <span id="toastMessage">সফল হয়েছে!</span>
+    </div>
+
+    <footer id="footerInfo">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a href="#top" class="logo" id="footerBrandLink" style="color:#ffffff; margin-bottom:12px;">
+                        <span id="footerLogoMark"><i class="ri-vip-diamond-fill"></i></span>
+                        <span id="footerBrandText">AURELIA</span>
+                    </a>
+                    <p id="footerDescText" style="font-size:0.9rem;">প্রিমিয়াম পণ্য ও সহজ অনলাইন শপিং অভিজ্ঞতা।</p>
+                </div>
+                <div class="footer-col">
+                    <h4>ক্যাটাগরি</h4>
+                    <ul id="footerCategoryList"></ul>
+                </div>
+                <div class="footer-col">
+                    <h4>যোগাযোগ</h4>
+                    <ul id="footerContactList">
+                        <li><i class="ri-whatsapp-line"></i> WhatsApp সাপোর্ট</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom" id="footerCopyrightText">&copy; ২০২৬ AURELIA. সর্বস্বত্ব সংরক্ষিত।</div>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA_rjuq6aILsWEls72ElpbUKSxSfbm2UKY",
+            authDomain: "my-e-commerce-store-cc65c.firebaseapp.com",
+            projectId: "my-e-commerce-store-cc65c",
+            storageBucket: "my-e-commerce-store-cc65c.firebasestorage.app",
+            messagingSenderId: "161463924470",
+            appId: "1:161463924470:web:97944fdf04140ec0a4ded7",
+            measurementId: "G-PEBS4ZPDSH"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        try { getAnalytics(app); } catch (_) {}
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80";
+        const ORDERS_STORAGE_KEY = "aurelia_pro_orders";
+
+        const DEFAULT_CATEGORY_LABELS = {
+            electronics: "ইলেকট্রনিক্স",
+            fashion: "ফ্যাশন",
+            accessories: "অ্যাক্সেসরিজ"
+        };
+
+        const BANGLADESH_DIVISIONS = [
+            "ঢাকা",
+            "চট্টগ্রাম",
+            "রাজশাহী",
+            "খুলনা",
+            "সিলেট",
+            "রংপুর",
+            "বরিশাল",
+            "ময়মনসিংহ"
+        ];
+
+        const DEFAULT_HERO_BANNERS = [
+            {
+                id: 1,
+                tag: "নতুন কালেকশন ২০২৬",
+                title: "আধুনিক লাইফস্টাইল ও লাক্সারি স্টোর",
+                subtitle: "১০০% অরিজিনাল পণ্য, পাশে স্লাইড করে ডিজাইন দেখা এবং স্মুথ প্রোডাক্ট ভিউ।",
+                image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=80"
+            },
+            {
+                id: 2,
+                tag: "স্পেশাল অফার",
+                title: "প্রিমিয়াম গ্যাজেট ও স্মার্ট অ্যাক্সেসরিজ",
+                subtitle: "সহজে সার্চ ও ক্যাটাগরি ফিল্টার করে খুঁজে নিন পছন্দের পণ্য।",
+                image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=80"
+            },
+            {
+                id: 3,
+                tag: "এক্সক্লুসিভ ফ্যাশন",
+                title: "স্টাইলিশ ঘড়ি, ব্যাগ ও স্নিকার্স",
+                subtitle: "প্রতিটি পণ্যের একাধিক ডিজাইন কার্ডেই স্লাইড করে দেখে বেছে নিন আপনার পছন্দেরটি।",
+                image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=80"
+            }
+        ];
+
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 101,
+                title: "আল্ট্রা প্রো নয়েজ ক্যানসেলিং হেডফোন",
+                category: "electronics",
+                categoryName: "ইলেকট্রনিক্স",
+                price: 6500,
+                oldPrice: 8200,
+                badge: "বেস্টসেলার",
+                stock: 12,
+                isCutout: false,
+                stageBg: "#f1f5f9",
+                slides: [
+                    {
+                        designName: "ম্যাট ব্ল্যাক ডিজাইন",
+                        frontImage: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80",
+                        backImage: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=600&q=80"
+                    }
+                ],
+                desc: "৪০ ঘণ্টা ব্যাটারি ব্যাকআপ ও অ্যাক্টিভ নয়েজ ক্যানসেলিং প্রযুক্তিসমৃদ্ধ প্রিমিয়াম হেডফোন।"
+            },
+            {
+                id: 102,
+                title: "অ্যাপেক্স ক্রোনোগ্রাফ লেদার ওয়াচ",
+                category: "accessories",
+                categoryName: "অ্যাক্সেসরিজ",
+                price: 4800,
+                oldPrice: 6000,
+                badge: "২০% ছাড়",
+                stock: 8,
+                isCutout: false,
+                stageBg: "#f8fafc",
+                slides: [
+                    {
+                        designName: "ক্লাসিক ব্রাউন স্ট্র্যাপ",
+                        frontImage: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
+                        backImage: "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=600&q=80"
+                    }
+                ],
+                desc: "ওয়াটার রেজিস্ট্যান্ট কেস ও জেনুইন লেদার স্ট্র্যাপযুক্ত আভিজাত্যপূর্ণ হাতঘড়ি।"
+            },
+            {
+                id: 103,
+                title: "আরবান রানার প্রো স্নিকার্স",
+                category: "fashion",
+                categoryName: "ফ্যাশন",
+                price: 3450,
+                oldPrice: 4200,
+                badge: "নতুন",
+                stock: 9,
+                isCutout: false,
+                stageBg: "#fff1f2",
+                slides: [
+                    {
+                        designName: "রেড স্পোর্ট এডিশন",
+                        frontImage: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80",
+                        backImage: "https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=600&q=80"
+                    }
+                ],
+                desc: "হালকা ও আরামদায়ক সোলযুক্ত ক্যাজুয়াল ও রানিং স্নিকার্স।"
+            }
+        ];
+
+        const DEFAULT_SITE_SETTINGS = {
+            brandName: "AURELIA",
+            logoUrl: "",
+            pageTitle: "AURELIA | প্রিমিয়াম স্টোর",
+            searchPlaceholder: "AURELIA-তে আপনার পছন্দের পণ্য খুঁজুন...",
+            shippingCharge: 80,
+            popularSearches: ["হেডফোন", "ওয়াচ", "স্নিকার্স", "ব্যাকপ্যাক", "সানগ্লাস", "ইলেকট্রনিক্স"],
+            features: [
+                "দ্রুত হোম ডেলিভারি",
+                "১০০% অরিজিনাল",
+                "ক্যাশ ও ডিজিটাল পে",
+                "৭ দিনের রিটার্ন"
+            ],
+            buttons: {
+                searchGo: "খুঁজুন",
+                buyNow: "কিনুন",
+                outOfStock: "স্টক নেই",
+                addToBag: "ব্যাগে যোগ করুন",
+                frontSide: "ফ্রন্ট সাইড",
+                backSide: "ব্যাক সাইড",
+                checkout: "চেকআউট সম্পন্ন করুন →",
+                confirmOrder: "অর্ডার কনফার্ম করুন",
+                doneBtn: "ঠিক আছে",
+                whatsappBtn: "WhatsApp-এ মেসেজ দিন"
+            },
+            footerDesc: "প্রিমিয়াম পণ্য ও সহজ অনলাইন শপিং অভিজ্ঞতা।",
+            whatsappUrl: "https://wa.me/8801700000000",
+            phone: "",
+            email: "care@aureliabd.com",
+            copyright: "© ২০২৬ AURELIA. সর্বস্বত্ব সংরক্ষিত।"
+        };
+
+        let HERO_BANNERS = [];
+        let siteSettings = { ...DEFAULT_SITE_SETTINGS, buttons: { ...DEFAULT_SITE_SETTINGS.buttons } };
+        let productsData = [];
+        let cart = safeReadStorage('aurelia_pro_cart', []);
+        let recentSearches = safeReadStorage('aurelia_recent_searches', []);
+        let currentCategory = 'all';
+        let activeCardSlideIndex = {};
+        let lastFocusedElement = null;
+        let toastTimer = null;
+
+        function safeReadStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (raw === null) return fallback;
+                const parsed = JSON.parse(raw);
+                return parsed ?? fallback;
+            } catch (_) {
+                return fallback;
+            }
+        }
+
+        function safeWriteStorage(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (_) {}
+        }
+
+        async function hydrateFromFirestoreIfAvailable() {
+            try {
+                const snap = await getDoc(doc(db, "storeConfig", "main"));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (Array.isArray(data.banners) && data.banners.length) {
+                        safeWriteStorage('aurelia_pro_banners', data.banners);
+                    }
+                    if (data.settings && typeof data.settings === 'object') {
+                        safeWriteStorage('aurelia_pro_settings', data.settings);
+                    }
+                    if (Array.isArray(data.products) && data.products.length) {
+                        safeWriteStorage('aurelia_pro_products', data.products);
+                        const stockMap = {};
+                        data.products.forEach(p => {
+                            stockMap[p.id] = Math.max(0, Number(p.stock ?? 0));
+                        });
+                        safeWriteStorage('aurelia_pro_stock', stockMap);
+                    }
+                    loadAdminManagedConfig();
+                    loadProductsCatalog();
+                    renderCategoryFilterTabsAndFooter();
+                    renderHeroBanners();
+                    renderAllProducts();
+                    syncPriceSliderBounds();
+                    filterProductsFast();
+                    updateCartUI();
+                }
+            } catch (_) {}
+        }
+
+        async function saveOrderToAdminStore(orderObj) {
+            const existingOrders = safeReadStorage(ORDERS_STORAGE_KEY, []);
+            const list = Array.isArray(existingOrders) ? existingOrders : [];
+            list.unshift(orderObj);
+            safeWriteStorage(ORDERS_STORAGE_KEY, list);
+
+            try {
+                await setDoc(doc(db, "orders", String(orderObj.orderId)), orderObj);
+                await setDoc(doc(db, "storeConfig", "main"), {
+                    products: productsData,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            } catch (_) {}
+        }
+
+        function buildCategorySlug(label) {
+            const cleaned = String(label || '')
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9\u0980-\u09ff]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+            return cleaned || 'general';
+        }
+
+        function resolveCategoryLabel(product) {
+            const rawName = String(product?.categoryName || '').trim();
+            if (rawName) return rawName;
+            const rawCat = String(product?.category || '').trim();
+            if (DEFAULT_CATEGORY_LABELS[rawCat]) return DEFAULT_CATEGORY_LABELS[rawCat];
+            return rawCat || 'সাধারণ';
+        }
+
+        function getAvailableCategories() {
+            const seen = new Map();
+            productsData.forEach(p => {
+                const label = resolveCategoryLabel(p);
+                const slug = buildCategorySlug(label);
+                if (!seen.has(slug)) {
+                    seen.set(slug, label);
+                }
+            });
+            return Array.from(seen.entries()).map(([slug, label]) => ({ slug, label }));
+        }
+
+        function renderCategoryFilterTabsAndFooter() {
+            const filterTabsEl = document.getElementById('filterTabs');
+            const footerCatListEl = document.getElementById('footerCategoryList');
+            const cats = getAvailableCategories();
+
+            if (currentCategory !== 'all' && !cats.some(c => c.slug === currentCategory)) {
+                currentCategory = 'all';
+            }
+
+            if (filterTabsEl) {
+                const allActive = currentCategory === 'all';
+                let html = `<button type="button" class="filter-btn ${allActive ? 'active' : ''}" data-cat="all" aria-pressed="${allActive ? 'true' : 'false'}">সবগুলো</button>`;
+                cats.forEach(c => {
+                    const isAct = currentCategory === c.slug;
+                    html += `<button type="button" class="filter-btn ${isAct ? 'active' : ''}" data-cat="${escapeHtml(c.slug)}" aria-pressed="${isAct ? 'true' : 'false'}">${escapeHtml(c.label)}</button>`;
+                });
+                filterTabsEl.innerHTML = html;
+
+                filterTabsEl.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', () => setCategory(btn.dataset.cat, btn));
+                });
+            }
+
+            if (footerCatListEl) {
+                footerCatListEl.innerHTML = cats.map(c =>
+                    `<li><a href="#catalogControls" data-footer-cat="${escapeHtml(c.slug)}">${escapeHtml(c.label)}</a></li>`
+                ).join('');
+
+                footerCatListEl.querySelectorAll('[data-footer-cat]').forEach(link => {
+                    link.addEventListener('click', () => setCategory(link.dataset.footerCat, link));
+                });
+            }
+        }
+
+        function hideMobileKeyboard() {
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT' || active.isContentEditable)) {
+                active.blur();
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeUrl(url, fallback = '') {
+            const trimmed = String(url ?? '').trim();
+            if (!trimmed) return fallback;
+            try {
+                const parsed = new URL(trimmed, window.location.origin);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                    return parsed.href;
+                }
+                if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+                    return trimmed;
+                }
+            } catch (_) {}
+            return fallback;
+        }
+
+        function sanitizeColor(color, fallback = '#f1f5f9') {
+            const trimmed = String(color ?? '').trim();
+            if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(trimmed)) {
+                return trimmed;
+            }
+            if (/^(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\)$/.test(trimmed)) {
+                return trimmed;
+            }
+            return fallback;
+        }
+
+        function applyImageFallbacks(rootEl = document) {
+            rootEl.querySelectorAll('img').forEach(img => {
+                if (img.dataset.fallbackBound) return;
+                img.dataset.fallbackBound = '1';
+                img.addEventListener('error', () => {
+                    if (img.dataset.fallbackApplied) return;
+                    img.dataset.fallbackApplied = '1';
+                    img.src = FALLBACK_IMAGE;
+                });
+            });
+        }
+
+        function getBtnText(key) {
+            return siteSettings.buttons?.[key] || DEFAULT_SITE_SETTINGS.buttons[key];
+        }
+
+        function renderLogoMarks() {
+            const safeLogo = sanitizeUrl(siteSettings.logoUrl, '');
+            const headerMark = document.getElementById('headerLogoMark');
+            const footerMark = document.getElementById('footerLogoMark');
+
+            if (safeLogo) {
+                const imgHtml = `<img src="${escapeHtml(safeLogo)}" alt="${escapeHtml(siteSettings.brandName)}" class="logo-custom-img">`;
+                headerMark.innerHTML = imgHtml;
+                footerMark.innerHTML = imgHtml;
+                applyImageFallbacks(headerMark);
+                applyImageFallbacks(footerMark);
+            } else {
+                headerMark.innerHTML = `<i class="ri-vip-diamond-fill"></i>`;
+                footerMark.innerHTML = `<i class="ri-vip-diamond-fill"></i>`;
+            }
+        }
+
+        function loadAdminManagedConfig() {
+            const savedSettings = safeReadStorage('aurelia_pro_settings', null);
+            siteSettings = {
+                ...DEFAULT_SITE_SETTINGS,
+                ...(savedSettings || {}),
+                buttons: {
+                    ...DEFAULT_SITE_SETTINGS.buttons,
+                    ...((savedSettings && savedSettings.buttons) || {})
+                }
+            };
+
+            const savedBanners = safeReadStorage('aurelia_pro_banners', null);
+            HERO_BANNERS = Array.isArray(savedBanners) && savedBanners.length
+                ? savedBanners
+                : DEFAULT_HERO_BANNERS.map(b => ({ ...b }));
+
+            document.title = siteSettings.pageTitle || DEFAULT_SITE_SETTINGS.pageTitle;
+            document.getElementById('headerBrandText').textContent = siteSettings.brandName || DEFAULT_SITE_SETTINGS.brandName;
+            document.getElementById('footerBrandText').textContent = siteSettings.brandName || DEFAULT_SITE_SETTINGS.brandName;
+            renderLogoMarks();
+
+            document.getElementById('searchInput').placeholder = siteSettings.searchPlaceholder || DEFAULT_SITE_SETTINGS.searchPlaceholder;
+            document.getElementById('searchGoBtnLabel').textContent = getBtnText('searchGo');
+            document.getElementById('openCheckoutBtn').textContent = getBtnText('checkout');
+
+            document.getElementById('footerDescText').textContent = siteSettings.footerDesc || DEFAULT_SITE_SETTINGS.footerDesc;
+            const rawCopy = String(siteSettings.copyright || DEFAULT_SITE_SETTINGS.copyright).replace(/&copy;/gi, '©');
+            document.getElementById('footerCopyrightText').textContent = rawCopy;
+
+            const featSpans = document.querySelectorAll('#featuresBar .feature-pill span');
+            (siteSettings.features || DEFAULT_SITE_SETTINGS.features).forEach((txt, i) => {
+                if (featSpans[i] && txt) featSpans[i].textContent = txt;
+            });
+
+            const safeWa = sanitizeUrl(siteSettings.whatsappUrl, '');
+            const phoneVal = String(siteSettings.phone || '').trim();
+            const emailVal = String(siteSettings.email || '').trim();
+            const contactItems = [];
+
+            if (safeWa) {
+                contactItems.push(`<li><a href="${escapeHtml(safeWa)}" target="_blank" rel="noopener noreferrer" style="color:#4ade80; font-weight:700;"><i class="ri-whatsapp-line"></i> WhatsApp চ্যাট</a></li>`);
+            }
+            if (phoneVal) {
+                contactItems.push(`<li><i class="ri-phone-line"></i> ${escapeHtml(phoneVal)}</li>`);
+            }
+            if (emailVal) {
+                contactItems.push(`<li><i class="ri-mail-line"></i> ${escapeHtml(emailVal)}</li>`);
+            }
+            if (!contactItems.length) {
+                contactItems.push(`<li><i class="ri-customer-service-2-line"></i> কাস্টমার সাপোর্ট</li>`);
+            }
+            document.getElementById('footerContactList').innerHTML = contactItems.join('');
+        }
+
+        function loadProductsCatalog() {
+            const savedCatalog = safeReadStorage('aurelia_pro_products', null);
+            const hasSavedCatalog = Array.isArray(savedCatalog) && savedCatalog.length > 0;
+            const rawList = hasSavedCatalog
+                ? savedCatalog
+                : DEFAULT_PRODUCTS.map(p => ({ ...p }));
+
+            productsData = rawList.map(p => {
+                const label = resolveCategoryLabel(p);
+                return {
+                    ...p,
+                    categoryName: label,
+                    category: buildCategorySlug(label),
+                    stock: Math.max(0, Number(p.stock ?? 10))
+                };
+            });
+
+            if (!hasSavedCatalog) {
+                loadPersistedStock();
+            }
+            savePersistedStock();
+        }
+
+        function saveProductsCatalog() {
+            safeWriteStorage('aurelia_pro_products', productsData);
+        }
+
+        function loadPersistedStock() {
+            const savedStock = safeReadStorage('aurelia_pro_stock', null);
+            if (!savedStock || typeof savedStock !== 'object') return;
+            productsData.forEach(p => {
+                if (typeof savedStock[p.id] === 'number') {
+                    p.stock = Math.max(0, savedStock[p.id]);
+                }
+            });
+        }
+
+        function savePersistedStock() {
+            const stockMap = {};
+            productsData.forEach(p => {
+                if (typeof p.stock === 'number') {
+                    stockMap[p.id] = Math.max(0, p.stock);
+                }
+            });
+            safeWriteStorage('aurelia_pro_stock', stockMap);
+            saveProductsCatalog();
+        }
+
+        function getProductSlides(product) {
+            if (Array.isArray(product.slides) && product.slides.length) {
+                return product.slides.map((s, idx) => {
+                    const frontUrl = sanitizeUrl(s.frontImage || product.frontImage || "", FALLBACK_IMAGE);
+                    const backUrl = sanitizeUrl(s.backImage || product.backImage || frontUrl, frontUrl);
+                    return {
+                        designName: s.designName || `ডিজাইন ${idx + 1}`,
+                        frontImage: frontUrl,
+                        backImage: backUrl
+                    };
+                });
+            }
+
+            const frontUrl = sanitizeUrl(product.frontImage || "", FALLBACK_IMAGE);
+            const backUrl = sanitizeUrl(product.backImage || frontUrl, frontUrl);
+            return [{
+                designName: "স্ট্যান্ডার্ড",
+                frontImage: frontUrl,
+                backImage: backUrl
+            }];
+        }
+
+        function getMatchingProducts(rawQuery) {
+            const q = String(rawQuery || '').toLowerCase().trim();
+            if (!q) return [];
+            return productsData.filter(item =>
+                item.title.toLowerCase().includes(q) ||
+                resolveCategoryLabel(item).toLowerCase().includes(q) ||
+                (item.desc && item.desc.toLowerCase().includes(q))
+            );
+        }
+
+        function getFocusableElements(container) {
+            if (!container) return [];
+            const selector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+            return Array.from(container.querySelectorAll(selector)).filter(el => el.offsetParent !== null);
+        }
+
+        function trapFocusInContainer(e, container) {
+            if (e.key !== 'Tab' || !container) return;
+            const focusables = getFocusableElements(container);
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+
+            if (e.shiftKey) {
+                if (document.activeElement === first || !container.contains(document.activeElement)) {
+                    e.preventDefault();
+                    last.focus();
+                }
+            } else {
+                if (document.activeElement === last || !container.contains(document.activeElement)) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        }
+
+        /* ফুল-স্ক্রিন সার্চ ইন্টারফেস কন্ট্রোল */
+        const fullSearchPage = document.getElementById('fullSearchPage');
+        const searchForm = document.getElementById('searchForm');
+        const searchInput = document.getElementById('searchInput');
+        const fullSearchBodyContent = document.getElementById('fullSearchBodyContent');
+
+        function syncSearchClearState() {
+            searchForm.classList.toggle('has-text', Boolean(searchInput.value.trim()));
+        }
+
+        function saveRecentSearch(term) {
+            const clean = String(term || '').trim();
+            if (!clean) return;
+            recentSearches = [clean, ...recentSearches.filter(t => t.toLowerCase() !== clean.toLowerCase())].slice(0, 8);
+            safeWriteStorage('aurelia_recent_searches', recentSearches);
+        }
+
+        function clearRecentSearches() {
+            recentSearches = [];
+            try {
+                localStorage.removeItem('aurelia_recent_searches');
+            } catch (_) {}
+            renderSearchChipsPanel();
+        }
+
+        function renderMatchedProductsOnly(matched, rawQuery) {
+            const cleanQuery = String(rawQuery || '').trim();
+
+            if (!matched.length) {
+                fullSearchBodyContent.innerHTML = `
+                    <div class="search-section-block" id="searchEmptyState" style="text-align:center; padding:42px 16px; color:var(--text-muted);">
+                        <i class="ri-search-eye-line" style="font-size:2.4rem; display:block; margin-bottom:8px; opacity:0.6;"></i>
+                        "<strong>${escapeHtml(cleanQuery)}</strong>" এর সাথে মিলে এমন কোনো পণ্য পাওয়া যায়নি।
+                    </div>
+                `;
+                return;
+            }
+
+            fullSearchBodyContent.innerHTML = `
+                <div class="products-grid" id="searchResultsGrid" style="margin-bottom:10px;"></div>
+            `;
+
+            const resultsGrid = document.getElementById('searchResultsGrid');
+            const fragment = document.createDocumentFragment();
+            matched.forEach(item => {
+                fragment.appendChild(createProductCardElement(item));
+            });
+            resultsGrid.appendChild(fragment);
+            scheduleCenterProductZoom();
+        }
+
+        function renderSearchChipsPanel() {
+            const popularList = Array.isArray(siteSettings.popularSearches) && siteSettings.popularSearches.length
+                ? siteSettings.popularSearches
+                : DEFAULT_SITE_SETTINGS.popularSearches;
+
+            const recentHtml = recentSearches.length
+                ? `
+                    <div class="search-section-block">
+                        <div class="search-section-head">
+                            <span class="search-section-title"><i class="ri-time-line"></i> সাম্প্রতিক সার্চ</span>
+                            <button type="button" class="search-clear-history-btn" id="clearRecentSearchesBtn">সব মুছুন</button>
+                        </div>
+                        <div class="search-chips" id="recentSearchChips"></div>
+                    </div>
+                `
+                : '';
+
+            fullSearchBodyContent.innerHTML = `
+                ${recentHtml}
+                <div class="search-section-block">
+                    <div class="search-section-head">
+                        <span class="search-section-title"><i class="ri-fire-line" style="color:var(--accent);"></i> জনপ্রিয় সার্চ</span>
+                    </div>
+                    <div class="search-chips" id="popularSearchChips"></div>
+                </div>
+            `;
+
+            document.getElementById('clearRecentSearchesBtn')?.addEventListener('click', clearRecentSearches);
+
+            const recentChipsEl = document.getElementById('recentSearchChips');
+            if (recentChipsEl) {
+                recentSearches.forEach(term => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'search-chip';
+                    chip.innerHTML = `<i class="ri-history-line"></i> ${escapeHtml(term)}`;
+                    chip.addEventListener('click', () => applySearchTerm(term));
+                    recentChipsEl.appendChild(chip);
+                });
+            }
+
+            const popularChipsEl = document.getElementById('popularSearchChips');
+            if (popularChipsEl) {
+                popularList.forEach(term => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'search-chip';
+                    chip.innerHTML = `<i class="ri-search-line"></i> ${escapeHtml(term)}`;
+                    chip.addEventListener('click', () => applySearchTerm(term));
+                    popularChipsEl.appendChild(chip);
+                });
+            }
+        }
+
+        function openFullSearchPage() {
+            lastFocusedElement = document.activeElement;
+            closeAllOverlays(false);
+            clearCenterProductZoom();
+            searchInput.value = '';
+            syncSearchClearState();
+            fullSearchPage.classList.add('open');
+            document.body.classList.add('search-page-open');
+            const bodyScrollEl = document.querySelector('.full-search-body');
+            if (bodyScrollEl) bodyScrollEl.scrollTop = 0;
+            renderSearchChipsPanel();
+            requestAnimationFrame(() => searchInput.focus());
+        }
+
+        function closeFullSearchPage(restoreFocus = true) {
+            hideMobileKeyboard();
+            clearCenterProductZoom();
+            searchInput.value = '';
+            syncSearchClearState();
+            fullSearchPage.classList.remove('open');
+            document.body.classList.remove('search-page-open');
+            scheduleCenterProductZoom();
+            if (restoreFocus && lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                const target = lastFocusedElement;
+                lastFocusedElement = null;
+                requestAnimationFrame(() => target.focus());
+            }
+        }
+
+        function applySearchTerm(term) {
+            const cleanTerm = String(term || '').trim();
+            searchInput.value = cleanTerm;
+            syncSearchClearState();
+            executeSearchStayOnPage();
+            hideMobileKeyboard();
+        }
+
+        function executeSearchStayOnPage() {
+            const term = searchInput.value.trim();
+            if (!term) {
+                renderSearchChipsPanel();
+                return;
+            }
+            saveRecentSearch(term);
+            searchInput.value = term;
+            syncSearchClearState();
+            hideMobileKeyboard();
+
+            const matched = getMatchingProducts(term);
+            requestAnimationFrame(() => {
+                renderMatchedProductsOnly(matched, term);
+            });
+        }
+
+        function handleSearchInput() {
+            syncSearchClearState();
+            if (!searchInput.value.trim()) {
+                renderSearchChipsPanel();
+            }
+        }
+
+        function handleSearchSubmit(e) {
+            e.preventDefault();
+            executeSearchStayOnPage();
+        }
+
+        function clearSearchInput(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            searchInput.value = '';
+            syncSearchClearState();
+            renderSearchChipsPanel();
+            document.getElementById('searchClearBtn')?.blur();
+            searchInput.focus();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const modalEl = document.getElementById('dynamicModal');
+            const activeDrawer = Array.from(document.querySelectorAll('.side-drawer')).find(d => d.classList.contains('open'));
+            const modalOpen = modalEl.classList.contains('open');
+
+            if (e.key === 'Escape') {
+                if (modalOpen || activeDrawer) {
+                    closeAllOverlays(true);
+                    return;
+                }
+                if (fullSearchPage.classList.contains('open')) {
+                    closeFullSearchPage(true);
+                }
+                return;
+            }
+
+            if (e.key === 'Tab') {
+                if (modalOpen) {
+                    trapFocusInContainer(e, modalEl);
+                } else if (activeDrawer) {
+                    trapFocusInContainer(e, activeDrawer);
+                } else if (fullSearchPage.classList.contains('open')) {
+                    trapFocusInContainer(e, fullSearchPage);
+                }
+            }
+        });
+
+        /* হিরো ব্যানার ক্যারোসেল */
+        let currentHeroIdx = 0;
+        let heroAutoTimer = null;
+
+        function renderHeroBanners() {
+            const track = document.getElementById('heroTrack');
+            const dots = document.getElementById('heroDots');
+            if (!track || !dots || !HERO_BANNERS.length) return;
+
+            track.innerHTML = HERO_BANNERS.map((banner, idx) => {
+                const safeImg = sanitizeUrl(banner.image, "");
+                const bgUrlCss = safeImg ? encodeURI(safeImg) : "";
+                const bgStyle = bgUrlCss
+                    ? `background-image: linear-gradient(110deg, rgba(9, 13, 22, 0.88) 0%, rgba(15, 23, 42, 0.58) 55%, rgba(15, 23, 42, 0.25) 100%), url("${bgUrlCss}");`
+                    : `background: linear-gradient(125deg, #090d16 0%, #1e1b4b 55%, #3b0d2c 100%);`;
+
+                return `
+                    <div class="hero-slide" style="${bgStyle}">
+                        <div class="hero-slide-content">
+                            ${banner.tag ? `<span class="hero-tag"><i class="ri-sparkling-fill"></i> ${escapeHtml(banner.tag)}</span>` : ''}
+                            ${idx === 0 ? `<h1>${escapeHtml(banner.title)}</h1>` : `<h2>${escapeHtml(banner.title)}</h2>`}
+                            ${banner.subtitle ? `<p>${escapeHtml(banner.subtitle)}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            dots.innerHTML = '';
+            HERO_BANNERS.forEach((_, idx) => {
+                const dotBtn = document.createElement('button');
+                dotBtn.type = 'button';
+                dotBtn.className = `hero-dot ${idx === 0 ? 'active' : ''}`;
+                dotBtn.setAttribute('aria-label', `ব্যানার ${idx + 1}`);
+                dotBtn.addEventListener('click', () => goToHeroSlide(idx));
+                dots.appendChild(dotBtn);
+            });
+
+            currentHeroIdx = 0;
+            updateHeroPosition();
+            startHeroAutoSlide();
+        }
+
+        function updateHeroPosition() {
+            const track = document.getElementById('heroTrack');
+            if (!track) return;
+            track.style.transform = `translateX(-${currentHeroIdx * 100}%)`;
+            document.querySelectorAll('.hero-dot').forEach((d, idx) => {
+                d.classList.toggle('active', idx === currentHeroIdx);
+            });
+        }
+
+        function goToHeroSlide(idx) {
+            if (!HERO_BANNERS.length) return;
+            currentHeroIdx = (idx + HERO_BANNERS.length) % HERO_BANNERS.length;
+            updateHeroPosition();
+            startHeroAutoSlide();
+        }
+
+        function startHeroAutoSlide() {
+            if (heroAutoTimer) clearInterval(heroAutoTimer);
+            if (HERO_BANNERS.length <= 1) return;
+            heroAutoTimer = setInterval(() => {
+                currentHeroIdx = (currentHeroIdx + 1) % HERO_BANNERS.length;
+                updateHeroPosition();
+            }, 4500);
+        }
+
+        function initHeroSwipe() {
+            const carousel = document.getElementById('heroCarousel');
+            if (!carousel) return;
+            let touchStartX = 0;
+            let isSwiping = false;
+
+            carousel.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('.hero-dot')) return;
+                touchStartX = e.clientX;
+                isSwiping = true;
+                if (heroAutoTimer) clearInterval(heroAutoTimer);
+            });
+
+            carousel.addEventListener('pointerup', (e) => {
+                if (!isSwiping) return;
+                isSwiping = false;
+                const diffX = e.clientX - touchStartX;
+                if (Math.abs(diffX) > 42) {
+                    if (diffX < 0) goToHeroSlide(currentHeroIdx + 1);
+                    else goToHeroSlide(currentHeroIdx - 1);
+                } else {
+                    startHeroAutoSlide();
+                }
+            });
+
+            carousel.addEventListener('pointercancel', () => {
+                isSwiping = false;
+                startHeroAutoSlide();
+            });
+        }
+
+        /* প্রাইস স্লাইডার */
+        function updateSliderFill(slider) {
+            const min = Number(slider.min);
+            const max = Number(slider.max);
+            const val = Number(slider.value);
+            const percent = max > min ? ((val - min) / (max - min)) * 100 : 100;
+            slider.style.background = `linear-gradient(to right, var(--accent) ${percent}%, var(--border-color) ${percent}%)`;
+        }
+
+        function syncPriceSliderBounds() {
+            const slider = document.getElementById('priceRange');
+            const maxProductPrice = productsData.length
+                ? Math.max(1, ...productsData.map(p => Number(p.price) || 1))
+                : 1;
+
+            const prevMax = Number(slider.max);
+            const wasAtMax = Number(slider.value) >= prevMax || Number(slider.value) > maxProductPrice;
+
+            slider.min = 0;
+            slider.max = maxProductPrice;
+
+            if (wasAtMax) slider.value = maxProductPrice;
+            document.getElementById('priceRangeVal').innerText = `৳ ${Number(slider.value).toLocaleString('bn-BD')}`;
+            updateSliderFill(slider);
+        }
+
+        function syncProductCardStockUI(productId) {
+            const product = productsData.find(p => p.id === productId);
+            if (!product) return;
+            const isOutOfStock = Number(product.stock ?? 10) <= 0;
+            const buyLabel = isOutOfStock ? getBtnText('outOfStock') : getBtnText('buyNow');
+
+            document.querySelectorAll(`.product-card[data-id="${productId}"]`).forEach(card => {
+                const metaTop = card.querySelector('.product-meta-top');
+                const buyBtn = card.querySelector('.add-cart-btn');
+
+                if (metaTop) {
+                    let stockTag = metaTop.querySelector('.stock-tag');
+                    if (isOutOfStock) {
+                        if (!stockTag) {
+                            stockTag = document.createElement('span');
+                            stockTag.className = 'stock-tag out-of-stock';
+                            stockTag.textContent = getBtnText('outOfStock');
+                            metaTop.appendChild(stockTag);
+                        }
+                    } else if (stockTag) {
+                        stockTag.remove();
+                    }
+                }
+
+                if (buyBtn) {
+                    buyBtn.disabled = isOutOfStock;
+                    buyBtn.innerHTML = `<i class="ri-shopping-bag-line"></i> ${escapeHtml(buyLabel)}`;
+                }
+            });
+        }
+
+        function bindCardEvents(cardEl, product) {
+            const track = cardEl.querySelector('.card-slider-track');
+            if (track) {
+                track.addEventListener('scroll', () => handleCardSlideScroll(product.id, track, cardEl), { passive: true });
+            }
+
+            cardEl.querySelectorAll('.card-slide-item').forEach((slideEl, sIdx) => {
+                slideEl.addEventListener('click', () => openDetailModal(product.id, sIdx));
+            });
+
+            cardEl.querySelectorAll('.card-slide-dot').forEach((dotEl, sIdx) => {
+                dotEl.addEventListener('click', (e) => goToCardSlide(product.id, sIdx, e, cardEl));
+            });
+
+            const addBtn = cardEl.querySelector('.add-cart-btn');
+            if (addBtn) {
+                addBtn.addEventListener('click', () => addToCart(product.id));
+            }
+
+            applyImageFallbacks(cardEl);
+        }
+
+        function createProductCardElement(product) {
+            const slides = getProductSlides(product);
+            const isOutOfStock = Number(product.stock ?? 10) <= 0;
+            const stageBg = sanitizeColor(product.stageBg, '#f1f5f9');
+            const buyLabel = isOutOfStock ? getBtnText('outOfStock') : getBtnText('buyNow');
+            const catLabel = resolveCategoryLabel(product);
+            const catSlug = buildCategorySlug(catLabel);
+            activeCardSlideIndex[product.id] = 0;
+
+            const article = document.createElement('article');
+            article.className = 'product-card';
+            article.dataset.id = String(product.id);
+            article.dataset.cat = catSlug;
+            article.dataset.price = String(Number(product.price));
+
+            article.innerHTML = `
+                ${product.badge ? `<span class="product-badge">${escapeHtml(product.badge)}</span>` : ''}
+
+                <div class="product-img-wrap ${product.isCutout ? 'cutout-mode' : ''}" style="--stage-bg: ${escapeHtml(stageBg)};">
+                    <div class="card-slider-track" data-product-id="${product.id}">
+                        ${slides.map((s) => `
+                            <div class="card-slide-item">
+                                <img src="${escapeHtml(s.frontImage)}" alt="${escapeHtml(product.title)} - ${escapeHtml(s.designName)}" loading="lazy" decoding="async">
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${slides.length > 1 ? `
+                        <div class="card-slide-dots" id="card-dots-${product.id}">
+                            ${slides.map((_, sIdx) => `<button type="button" class="card-slide-dot ${sIdx === 0 ? 'active' : ''}" aria-label="ডিজাইন ${sIdx + 1}"></button>`).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="product-info">
+                    <div class="product-meta-top">
+                        <span class="product-cat">${escapeHtml(catLabel)}</span>
+                        ${isOutOfStock ? `<span class="stock-tag out-of-stock">${escapeHtml(getBtnText('outOfStock'))}</span>` : ''}
+                    </div>
+                    <h3 class="product-title">${escapeHtml(product.title)}</h3>
+                    <div class="product-bottom">
+                        <div class="price-wrap">
+                            <span class="current-price">৳ ${Number(product.price).toLocaleString('bn-BD')}</span>
+                            ${product.oldPrice ? `<span class="old-price">৳ ${Number(product.oldPrice).toLocaleString('bn-BD')}</span>` : ''}
+                        </div>
+                        <button type="button" class="add-cart-btn" ${isOutOfStock ? 'disabled' : ''}>
+                            <i class="ri-shopping-bag-line"></i> ${escapeHtml(buyLabel)}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            bindCardEvents(article, product);
+            return article;
+        }
+
+        function goToCardSlide(productId, slideIdx, e, cardEl = null) {
+            if (e) e.stopPropagation();
+            const root = cardEl || document;
+            const track = root.querySelector(`.card-slider-track[data-product-id="${productId}"]`);
+            if (!track) return;
+            track.scrollTo({
+                left: slideIdx * track.clientWidth,
+                behavior: 'smooth'
+            });
+        }
+
+        function handleCardSlideScroll(productId, trackEl, cardEl = null) {
+            const product = productsData.find(p => p.id === productId);
+            const totalSlides = product ? getProductSlides(product).length : 1;
+            const width = trackEl.clientWidth || 1;
+            const rawIdx = Math.round(trackEl.scrollLeft / width);
+            const currentIdx = Math.max(0, Math.min(totalSlides - 1, rawIdx));
+            activeCardSlideIndex[productId] = currentIdx;
+
+            const root = cardEl || document;
+            const dotsWrap = root.querySelector('.card-slide-dots');
+            if (dotsWrap) {
+                dotsWrap.querySelectorAll('.card-slide-dot').forEach((dot, idx) => {
+                    dot.classList.toggle('active', idx === currentIdx);
+                });
+            }
+        }
+
+        function renderAllProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = `<div id="emptyStateMsg" style="display:none; grid-column:1/-1; text-align:center; padding:45px; color:var(--text-muted);">কোনো পণ্য পাওয়া যায়নি।</div>`;
+            const emptyMsg = document.getElementById('emptyStateMsg');
+            const fragment = document.createDocumentFragment();
+            productsData.forEach(product => {
+                fragment.appendChild(createProductCardElement(product));
+            });
+            grid.insertBefore(fragment, emptyMsg);
+        }
+
+        /* ক্যাটাগরি ও প্রাইস রেঞ্জ ফিল্টার */
+        let filterRaf = null;
+        function filterProductsFast() {
+            const maxPrice = Number(document.getElementById('priceRange').value);
+
+            if (filterRaf) cancelAnimationFrame(filterRaf);
+            filterRaf = requestAnimationFrame(() => {
+                let visibleCount = 0;
+                const grid = document.getElementById('productsGrid');
+                const cards = grid.querySelectorAll('.product-card');
+
+                cards.forEach(card => {
+                    const itemSlug = card.dataset.cat || 'general';
+                    const itemPrice = Number(card.dataset.price || 0);
+                    const matchesCat = currentCategory === 'all' || itemSlug === currentCategory;
+                    const matchesPrice = itemPrice <= maxPrice;
+
+                    if (matchesCat && matchesPrice) {
+                        if (card.style.display !== 'flex') card.style.display = 'flex';
+                        visibleCount++;
+                    } else {
+                        if (card.style.display !== 'none') card.style.display = 'none';
+                    }
+                });
+
+                const emptyMsg = document.getElementById('emptyStateMsg');
+                if (emptyMsg) emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+                scheduleCenterProductZoom();
+            });
+        }
+
+        const priceSlider = document.getElementById('priceRange');
+        priceSlider.addEventListener('input', function () {
+            document.getElementById('priceRangeVal').innerText = `৳ ${Number(this.value).toLocaleString('bn-BD')}`;
+            updateSliderFill(this);
+            filterProductsFast();
+        });
+
+        function setCategory(category, clickedBtn = null) {
+            hideMobileKeyboard();
+            if (clickedBtn && typeof clickedBtn.blur === 'function') {
+                clickedBtn.blur();
+            }
+            currentCategory = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const isActive = btn.dataset.cat === category;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+            filterProductsFast();
+        }
+
+        /* স্ক্রল থামার ১ সেকেন্ড পর মাঝখানের প্রোডাক্ট জুম ও চিকন লাল বর্ডার */
+        let scrollZoomTimeout = null;
+        let currentZoomedCard = null;
+
+        function clearCenterProductZoom() {
+            if (currentZoomedCard) {
+                currentZoomedCard.classList.remove('scroll-center-zoom');
+                currentZoomedCard = null;
+            }
+        }
+
+        function applyCenterProductZoom() {
+            const modalOpen = document.getElementById('dynamicModal')?.classList.contains('open');
+            const drawerOpen = Array.from(document.querySelectorAll('.side-drawer')).some(d => d.classList.contains('open'));
+            if (modalOpen || drawerOpen) return;
+
+            const isSearchOpen = fullSearchPage.classList.contains('open');
+            const scope = isSearchOpen ? document.getElementById('searchResultsGrid') : document.getElementById('productsGrid');
+            if (!scope) return;
+
+            const cards = Array.from(scope.querySelectorAll('.product-card')).filter(card => card.offsetParent !== null);
+            if (!cards.length) return;
+
+            const viewportCenterX = window.innerWidth / 2;
+            const viewportCenterY = window.innerHeight / 2;
+
+            let closestCard = null;
+            let minDistance = Infinity;
+
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const isVisible = rect.bottom > 60 && rect.top < window.innerHeight - 40;
+                if (!isVisible) return;
+
+                const cardCenterX = rect.left + rect.width / 2;
+                const cardCenterY = rect.top + rect.height / 2;
+                const distance = Math.hypot(cardCenterX - viewportCenterX, cardCenterY - viewportCenterY);
+
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    closestCard = card;
+                }
+            });
+
+            if (closestCard) {
+                if (currentZoomedCard && currentZoomedCard !== closestCard) {
+                    currentZoomedCard.classList.remove('scroll-center-zoom');
+                }
+                closestCard.classList.add('scroll-center-zoom');
+                currentZoomedCard = closestCard;
+            }
+        }
+
+        function scheduleCenterProductZoom() {
+            clearCenterProductZoom();
+            if (scrollZoomTimeout) clearTimeout(scrollZoomTimeout);
+            scrollZoomTimeout = setTimeout(() => {
+                applyCenterProductZoom();
+            }, 1000);
+        }
+
+        window.addEventListener('scroll', scheduleCenterProductZoom, { passive: true });
+        document.querySelector('.full-search-body')?.addEventListener('scroll', scheduleCenterProductZoom, { passive: true });
+        window.addEventListener('resize', scheduleCenterProductZoom, { passive: true });
+
+        function bindModalCloseButtons() {
+            document.querySelectorAll('#modalContent .modal-close-btn').forEach(btn => {
+                btn.addEventListener('click', () => closeAllOverlays(true));
+            });
+        }
+
+        /* ৩ডি ফ্রন্ট ও ব্যাক সাইড রোটেট কন্ট্রোল */
+        function setProduct3DSide(side) {
+            const targetSide = side === 'back' ? 'back' : 'front';
+            const card3d = document.getElementById('modal3DCard');
+            const sideTag = document.getElementById('modal3DSideTag');
+            const frontBtn = document.getElementById('rotateFrontBtn');
+            const backBtn = document.getElementById('rotateBackBtn');
+
+            if (card3d) {
+                card3d.classList.toggle('show-back', targetSide === 'back');
+            }
+            if (sideTag) {
+                sideTag.textContent = targetSide === 'back' ? `${getBtnText('backSide')} (3D)` : `${getBtnText('frontSide')} (3D)`;
+            }
+            if (frontBtn) {
+                const isFront = targetSide === 'front';
+                frontBtn.classList.toggle('active', isFront);
+                frontBtn.setAttribute('aria-pressed', isFront ? 'true' : 'false');
+            }
+            if (backBtn) {
+                const isBack = targetSide === 'back';
+                backBtn.classList.toggle('active', isBack);
+                backBtn.setAttribute('aria-pressed', isBack ? 'true' : 'false');
+            }
+        }
+
+        function openDetailModal(productId, selectedSlideIdx = null) {
+            const p = productsData.find(item => item.id === productId);
+            if (!p) return;
+
+            const slides = getProductSlides(p);
+            const slideIdx = selectedSlideIdx !== null
+                ? selectedSlideIdx
+                : (activeCardSlideIndex[productId] || 0);
+            const chosenSlide = slides[slideIdx] || slides[0];
+            const isOutOfStock = Number(p.stock ?? 10) <= 0;
+            const stageBg = sanitizeColor(p.stageBg, '#f1f5f9');
+            const frontLabel = getBtnText('frontSide');
+            const backLabel = getBtnText('backSide');
+            const addBagLabel = isOutOfStock ? getBtnText('outOfStock') : getBtnText('addToBag');
+            const catLabel = resolveCategoryLabel(p);
+
+            document.getElementById('modalContent').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                    <span class="product-cat">${escapeHtml(catLabel)}</span>
+                    <button type="button" class="modal-close-btn" style="font-size:1.5rem;" aria-label="বিস্তারিত বন্ধ করুন"><i class="ri-close-line"></i></button>
+                </div>
+                <div class="modal-grid">
+                    <div class="modal-viewer-col">
+                        <div class="modal-3d-stage ${p.isCutout ? 'cutout-mode' : ''}" style="--modal-stage-bg: ${escapeHtml(stageBg)};">
+                            <span class="modal-3d-side-tag" id="modal3DSideTag">${escapeHtml(frontLabel)} (3D)</span>
+                            <div class="modal-3d-card" id="modal3DCard">
+                                <div class="modal-3d-face front">
+                                    <img src="${escapeHtml(chosenSlide.frontImage)}" alt="${escapeHtml(p.title)} - ফ্রন্ট সাইড">
+                                </div>
+                                <div class="modal-3d-face back">
+                                    <img src="${escapeHtml(chosenSlide.backImage)}" alt="${escapeHtml(p.title)} - ব্যাক সাইড">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-3d-controls" role="group" aria-label="পণ্য ৩ডি ঘোরানোর বাটন">
+                            <button type="button" class="rotate-side-btn active" id="rotateFrontBtn" aria-pressed="true">
+                                <i class="ri-anticlockwise-2-line"></i>
+                                <span>${escapeHtml(frontLabel)}</span>
+                            </button>
+                            <button type="button" class="rotate-side-btn" id="rotateBackBtn" aria-pressed="false">
+                                <i class="ri-clockwise-2-line"></i>
+                                <span>${escapeHtml(backLabel)}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 id="modalHeading" style="font-size:1.35rem; margin-bottom:8px;">${escapeHtml(p.title)}</h2>
+                        ${isOutOfStock ? `<div class="modal-stock-badge out"><i class="ri-close-circle-line"></i> <span>${escapeHtml(getBtnText('outOfStock'))}</span></div>` : ''}
+                        <div style="font-size:1.3rem; font-weight:800; color:var(--accent); margin-bottom:12px;">
+                            ৳ ${Number(p.price).toLocaleString('bn-BD')}
+                        </div>
+                        <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:18px;">${escapeHtml(p.desc)}</p>
+                        <button type="button" class="btn-primary" style="width:100%; justify-content:center;" id="modalAddBtn" ${isOutOfStock ? 'disabled' : ''}>
+                            <i class="ri-shopping-bag-line"></i> ${escapeHtml(addBagLabel)}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            bindModalCloseButtons();
+            applyImageFallbacks(document.getElementById('modalContent'));
+
+            document.getElementById('rotateFrontBtn').addEventListener('click', () => setProduct3DSide('front'));
+            document.getElementById('rotateBackBtn').addEventListener('click', () => setProduct3DSide('back'));
+
+            document.getElementById('modalAddBtn').addEventListener('click', () => {
+                if (isOutOfStock) return;
+                addToCart(p.id, slideIdx);
+                closeAllOverlays(true);
+            });
+
+            openModal();
+        }
+
+        function openContactModal() {
+            const safeWa = sanitizeUrl(siteSettings.whatsappUrl, '');
+            const phoneVal = String(siteSettings.phone || '').trim();
+            const emailVal = String(siteSettings.email || '').trim();
+
+            document.getElementById('modalContent').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                    <h3 id="modalHeading">যোগাযোগ</h3>
+                    <button type="button" class="modal-close-btn" style="font-size:1.5rem;" aria-label="যোগাযোগ মডাল বন্ধ করুন"><i class="ri-close-line"></i></button>
+                </div>
+                <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:16px;">
+                    আমাদের সাথে সরাসরি WhatsApp-এ যোগাযোগ করুন:
+                </p>
+                ${safeWa ? `
+                    <div style="margin-bottom:16px;">
+                        <a href="${escapeHtml(safeWa)}" target="_blank" rel="noopener noreferrer" class="whatsapp-contact-btn">
+                            <i class="ri-whatsapp-line" style="font-size:1.2rem;"></i>
+                            <span>${escapeHtml(getBtnText('whatsappBtn'))}</span>
+                        </a>
+                    </div>
+                ` : `<p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:14px;">WhatsApp লিংক এখনো যুক্ত করা হয়নি।</p>`}
+                <ul style="list-style:none; display:flex; flex-direction:column; gap:10px; font-size:0.95rem;">
+                    ${phoneVal ? `<li><i class="ri-phone-line" style="color:var(--accent);"></i> ${escapeHtml(phoneVal)}</li>` : ''}
+                    ${emailVal ? `<li><i class="ri-mail-line" style="color:var(--accent);"></i> ${escapeHtml(emailVal)}</li>` : ''}
+                </ul>
+            `;
+            bindModalCloseButtons();
+            openModal();
+        }
+
+        function addToCart(productId, slideIndex = null) {
+            const product = productsData.find(p => p.id === productId);
+            if (!product) return;
+
+            const availableStock = Number(product.stock ?? 10);
+            if (availableStock <= 0) {
+                showToast("দুঃখিত, এই পণ্যটি স্টকে নেই");
+                return;
+            }
+
+            const slides = getProductSlides(product);
+            const idx = slideIndex !== null ? slideIndex : (activeCardSlideIndex[productId] || 0);
+            const chosenSlide = slides[idx] || slides[0];
+
+            const existing = cart.find(item => item.id === productId && item.variant === chosenSlide.designName);
+            const totalProductInCart = cart
+                .filter(item => item.id === productId)
+                .reduce((sum, item) => sum + Number(item.qty || 0), 0);
+
+            if (totalProductInCart + 1 > availableStock) {
+                showToast("দুঃখিত, পর্যাপ্ত স্টক নেই");
+                return;
+            }
+
+            if (existing) {
+                existing.qty = Number(existing.qty || 0) + 1;
+                existing.image = chosenSlide.frontImage;
+            } else {
+                cart.push({
+                    id: product.id,
+                    title: product.title,
+                    price: product.price,
+                    image: chosenSlide.frontImage,
+                    variant: chosenSlide.designName,
+                    qty: 1
+                });
+            }
+            saveAndUpdateCart();
+            showToast(`"${product.title}" ব্যাগে যোগ হয়েছে`);
+        }
+
+        function updateQty(index, change) {
+            const item = cart[index];
+            if (!item) return;
+
+            if (change > 0) {
+                const product = productsData.find(p => p.id === item.id);
+                if (product) {
+                    const availableStock = Number(product.stock ?? 10);
+                    const totalProductInCart = cart
+                        .filter(c => c.id === item.id)
+                        .reduce((sum, c) => sum + Number(c.qty || 0), 0);
+                    if (totalProductInCart + change > availableStock) {
+                        showToast("দুঃখিত, পর্যাপ্ত স্টক নেই");
+                        return;
+                    }
+                }
+            }
+
+            cart[index].qty = Number(cart[index].qty || 0) + change;
+            if (cart[index].qty <= 0) cart.splice(index, 1);
+            saveAndUpdateCart();
+        }
+
+        function saveAndUpdateCart() {
+            safeWriteStorage('aurelia_pro_cart', cart);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+            const subtotal = cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.qty || 0)), 0);
+            const baseShipping = Number(siteSettings.shippingCharge ?? 80);
+            const shipping = subtotal === 0 ? 0 : baseShipping;
+            const grandTotal = subtotal + shipping;
+
+            document.getElementById('cartCount').innerText = totalItems;
+            document.getElementById('cartSubtotal').innerText = `৳ ${subtotal.toLocaleString('bn-BD')}`;
+            document.getElementById('cartShipping').innerText = `৳ ${shipping.toLocaleString('bn-BD')}`;
+            document.getElementById('cartTotal').innerText = `৳ ${grandTotal.toLocaleString('bn-BD')}`;
+
+            const container = document.getElementById('cartItemsContainer');
+            if (!cart.length) {
+                container.innerHTML = `<div style="text-align:center; padding:50px 0; color:var(--text-muted);">ব্যাগ খালি</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            cart.forEach((item, idx) => {
+                const qtyVal = Number(item.qty || 0);
+                const row = document.createElement('div');
+                row.className = 'cart-item';
+                row.innerHTML = `
+                    <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}">
+                    <div class="cart-item-details">
+                        <div class="cart-item-title">${escapeHtml(item.title)}</div>
+                        <div class="cart-item-variant">ডিজাইন: ${escapeHtml(item.variant)}</div>
+                        <div class="cart-item-price">৳ ${(Number(item.price) * qtyVal).toLocaleString('bn-BD')}</div>
+                        <div class="qty-controls">
+                            <button type="button" class="qty-btn dec-btn" aria-label="পরিমাণ কমান">-</button>
+                            <span>${qtyVal}</span>
+                            <button type="button" class="qty-btn inc-btn" aria-label="পরিমাণ বাড়ান">+</button>
+                        </div>
+                    </div>
+                    <button type="button" class="remove-item-btn" style="color:var(--text-muted); font-size:1.2rem;" aria-label="${escapeHtml(item.title)} ব্যাগ থেকে মুছুন"><i class="ri-delete-bin-line"></i></button>
+                `;
+                row.querySelector('.dec-btn').addEventListener('click', () => updateQty(idx, -1));
+                row.querySelector('.inc-btn').addEventListener('click', () => updateQty(idx, 1));
+                row.querySelector('.remove-item-btn').addEventListener('click', () => updateQty(idx, -qtyVal));
+                applyImageFallbacks(row);
+                container.appendChild(row);
+            });
+        }
+
+        function openCheckoutModal() {
+            if (!cart.length) {
+                showToast("আগে ব্যাগে পণ্য যোগ করুন");
+                return;
+            }
+            document.getElementById('cartDrawer').classList.remove('open');
+            const totalText = document.getElementById('cartTotal').innerText;
+
+            const divisionOptions = BANGLADESH_DIVISIONS.map(div =>
+                `<option value="${escapeHtml(div)}">${escapeHtml(div)}</option>`
+            ).join('');
+
+            document.getElementById('modalContent').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                    <h3 id="modalHeading">চেকআউট</h3>
+                    <button type="button" class="modal-close-btn" style="font-size:1.5rem;" aria-label="চেকআউট বন্ধ করুন"><i class="ri-close-line"></i></button>
+                </div>
+                <form id="checkoutForm">
+                    <div class="form-group">
+                        <label for="custName">নাম *</label>
+                        <input type="text" id="custName" required placeholder="আপনার নাম">
+                    </div>
+                    <div class="form-group">
+                        <label for="custPhone">মোবাইল নম্বর *</label>
+                        <input type="tel" id="custPhone" required pattern="[0-9০-৯+\\-\\s]{10,15}" title="সঠিক মোবাইল নম্বর দিন (কমপক্ষে ১০ ডিজিট)" placeholder="০১XXXXXXXXX">
+                    </div>
+                    <div class="checkout-row-2">
+                        <div class="form-group">
+                            <label for="custDivision">বিভাগ *</label>
+                            <select id="custDivision" required>
+                                <option value="">বিভাগ নির্বাচন করুন</option>
+                                ${divisionOptions}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="custUpazila">উপজেলা *</label>
+                            <input type="text" id="custUpazila" required placeholder="উপজেলার নাম লিখুন">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="custAddress">বিস্তারিত ঠিকানা *</label>
+                        <input type="text" id="custAddress" required placeholder="গ্রাম/মহল্লা, রোড, বাড়ি নম্বর">
+                    </div>
+                    <div class="form-group">
+                        <label for="custPayment">পেমেন্ট মেথড</label>
+                        <select id="custPayment">
+                            <option value="ক্যাশ অন ডেলিভারি">ক্যাশ অন ডেলিভারি</option>
+                            <option value="বিকাশ">বিকাশ</option>
+                            <option value="নগদ">নগদ</option>
+                            <option value="কার্ড">কার্ড</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:16px;">
+                        <span>মোট বিল:</span>
+                        <span style="color:var(--accent);">${escapeHtml(totalText)}</span>
+                    </div>
+                    <button type="submit" class="checkout-btn">${escapeHtml(getBtnText('confirmOrder'))}</button>
+                </form>
+            `;
+            bindModalCloseButtons();
+            document.getElementById('checkoutForm').addEventListener('submit', processOrder);
+            openModal();
+        }
+
+        async function processOrder(e) {
+            e.preventDefault();
+            if (!cart.length) {
+                showToast("আপনার ব্যাগ খালি");
+                return;
+            }
+
+            const orderId = 'AUR-' + Math.floor(100000 + Math.random() * 900000);
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const division = document.getElementById('custDivision').value.trim();
+            const upazila = document.getElementById('custUpazila').value.trim();
+            const address = document.getElementById('custAddress').value.trim();
+            const payment = document.getElementById('custPayment').value;
+
+            const subtotal = cart.reduce((sum, item) => sum + (Number(item.price) * Math.max(1, Number(item.qty || 1))), 0);
+            const shipping = subtotal === 0 ? 0 : Number(siteSettings.shippingCharge ?? 80);
+            const totalAmount = subtotal + shipping;
+            const totalText = `৳ ${totalAmount.toLocaleString('bn-BD')}`;
+
+            if (!name || !phone || !division || !upazila || !address) {
+                showToast("নাম, মোবাইল, বিভাগ, উপজেলা ও ঠিকানা সঠিকভাবে দিন");
+                return;
+            }
+
+            const requestedByProduct = {};
+            for (const cartItem of cart) {
+                const qty = Math.max(1, Number(cartItem.qty || 1));
+                requestedByProduct[cartItem.id] = (requestedByProduct[cartItem.id] || 0) + qty;
+                const product = productsData.find(p => p.id === cartItem.id);
+                if (product && typeof product.stock === 'number' && requestedByProduct[cartItem.id] > product.stock) {
+                    showToast(`"${product.title}" এর পর্যাপ্ত স্টক নেই`);
+                    return;
+                }
+            }
+
+            const orderedProductIds = new Set();
+            const orderedItems = cart.map(i => {
+                const qty = Math.max(1, Number(i.qty || 1));
+                const unitPrice = Number(i.price || 0);
+                return {
+                    id: i.id,
+                    title: i.title,
+                    variant: i.variant,
+                    qty,
+                    price: unitPrice,
+                    lineTotal: unitPrice * qty,
+                    image: i.image
+                };
+            });
+
+            cart.forEach(cartItem => {
+                const product = productsData.find(p => p.id === cartItem.id);
+                if (product && typeof product.stock === 'number') {
+                    product.stock = Math.max(0, product.stock - Math.max(1, Number(cartItem.qty || 1)));
+                    orderedProductIds.add(product.id);
+                }
+            });
+            savePersistedStock();
+
+            const orderRecord = {
+                orderId,
+                createdAt: new Date().toISOString(),
+                status: 'Pending',
+                customer: {
+                    name,
+                    phone,
+                    division,
+                    upazila,
+                    address
+                },
+                paymentMethod: payment,
+                items: orderedItems,
+                subtotal,
+                shipping,
+                total: totalAmount
+            };
+
+            await saveOrderToAdminStore(orderRecord);
+
+            document.getElementById('modalContent').innerHTML = `
+                <h3 id="modalHeading" style="margin-bottom:14px;">অর্ডার কনফার্ম হয়েছে (#${escapeHtml(orderId)})</h3>
+                <div class="invoice-box">
+                    <div style="margin-bottom:8px;">
+                        <strong>${escapeHtml(name)}</strong> (${escapeHtml(phone)})<br>
+                        <small>বিভাগ: <strong>${escapeHtml(division)}</strong> | উপজেলা: <strong>${escapeHtml(upazila)}</strong></small><br>
+                        <small>${escapeHtml(address)}</small>
+                    </div>
+                    <table class="invoice-table">
+                        <thead><tr><th>পণ্য</th><th>পরিমাণ</th><th>মূল্য</th></tr></thead>
+                        <tbody>
+                            ${orderedItems.map(i => `
+                                <tr>
+                                    <td>${escapeHtml(i.title)} (${escapeHtml(i.variant)})</td>
+                                    <td>${Number(i.qty)}</td>
+                                    <td>৳ ${(Number(i.price) * Number(i.qty)).toLocaleString('bn-BD')}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <div style="display:flex; justify-content:space-between; font-weight:800;">
+                        <span>মোট (${escapeHtml(payment)}):</span>
+                        <span style="color:var(--accent);">${escapeHtml(totalText)}</span>
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:16px;">
+                    <button type="button" class="btn-primary modal-close-btn" style="flex:1; justify-content:center;">${escapeHtml(getBtnText('doneBtn'))}</button>
+                </div>
+            `;
+
+            bindModalCloseButtons();
+
+            cart = [];
+            saveAndUpdateCart();
+            orderedProductIds.forEach(syncProductCardStockUI);
+            showToast(`অর্ডার #${orderId} অ্যাডমিন প্যানেলে পাঠানো হয়েছে`);
+        }
+
+        function openDrawer(drawerId) {
+            hideMobileKeyboard();
+            lastFocusedElement = document.activeElement;
+            closeAllOverlays(false);
+            clearCenterProductZoom();
+            const drawer = document.getElementById(drawerId);
+            drawer.classList.add('open');
+            document.getElementById('backdrop').classList.add('open');
+            requestAnimationFrame(() => {
+                drawer.querySelector('.close-overlay-btn')?.focus();
+            });
+        }
+
+        function openModal() {
+            hideMobileKeyboard();
+            clearCenterProductZoom();
+            if (!document.getElementById('dynamicModal').classList.contains('open')) {
+                lastFocusedElement = lastFocusedElement || document.activeElement;
+            }
+            const modal = document.getElementById('dynamicModal');
+            modal.classList.add('open');
+            document.getElementById('backdrop').classList.add('open');
+            requestAnimationFrame(() => {
+                modal.querySelector('.modal-close-btn')?.focus();
+            });
+        }
+
+        function closeAllOverlays(restoreFocus = false) {
+            document.querySelectorAll('.side-drawer').forEach(d => d.classList.remove('open'));
+            document.getElementById('dynamicModal').classList.remove('open');
+            document.getElementById('backdrop').classList.remove('open');
+            if (restoreFocus && lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                const target = lastFocusedElement;
+                lastFocusedElement = null;
+                requestAnimationFrame(() => target.focus());
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+
+        /* স্ট্যাটিক UI ইভেন্ট বাইন্ডিং */
+        document.getElementById('openSearchPageBtn').addEventListener('click', openFullSearchPage);
+        document.getElementById('contactBtn').addEventListener('click', openContactModal);
+        document.getElementById('openCartBtn').addEventListener('click', () => openDrawer('cartDrawer'));
+        document.getElementById('searchBackBtn').addEventListener('click', () => closeFullSearchPage(true));
+        document.getElementById('searchInput').addEventListener('input', handleSearchInput);
+        document.getElementById('searchClearBtn').addEventListener('pointerdown', (e) => e.preventDefault());
+        document.getElementById('searchClearBtn').addEventListener('click', clearSearchInput);
+        document.getElementById('searchForm').addEventListener('submit', handleSearchSubmit);
+        document.getElementById('openCheckoutBtn').addEventListener('click', openCheckoutModal);
+        document.getElementById('backdrop').addEventListener('click', () => closeAllOverlays(true));
+
+        document.querySelectorAll('.close-overlay-btn').forEach(btn => {
+            btn.addEventListener('click', () => closeAllOverlays(true));
+        });
+
+        function syncLiveChangesFromAdmin(changedKey) {
+            if (!changedKey || changedKey === 'aurelia_pro_settings' || changedKey === 'aurelia_pro_banners') {
+                loadAdminManagedConfig();
+                renderHeroBanners();
+                renderAllProducts();
+                filterProductsFast();
+                updateCartUI();
+            }
+            if (!changedKey || changedKey === 'aurelia_pro_products' || changedKey === 'aurelia_pro_stock') {
+                loadProductsCatalog();
+                renderCategoryFilterTabsAndFooter();
+                renderAllProducts();
+                syncPriceSliderBounds();
+                filterProductsFast();
+                updateCartUI();
+            }
+            if (!changedKey || changedKey === 'aurelia_pro_cart') {
+                cart = safeReadStorage('aurelia_pro_cart', []);
+                updateCartUI();
+            }
+        }
+
+        window.addEventListener('storage', (e) => {
+            syncLiveChangesFromAdmin(e.key);
+        });
+
+        loadAdminManagedConfig();
+        loadProductsCatalog();
+        renderCategoryFilterTabsAndFooter();
+        renderHeroBanners();
+        initHeroSwipe();
+        renderAllProducts();
+        syncPriceSliderBounds();
+        updateCartUI();
+        scheduleCenterProductZoom();
+        hydrateFromFirestoreIfAvailable();
+    </script>
+</body>
+</html>
