@@ -1413,8 +1413,6 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
-        import { getAuth } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
             getFirestore,
             doc,
@@ -1433,8 +1431,6 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        try { getAnalytics(app); } catch (_) {}
-        const auth = getAuth(app);
         const db = getFirestore(app);
 
         const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80";
@@ -1644,7 +1640,7 @@
             const rawId = params.get('product');
             if (!rawId) return;
 
-            const matchedProduct = productsData.find(p => String(p.id) === String(rawId));
+            const matchedProduct = productsData.find(p => String(p.id).trim() === String(rawId).trim());
             if (!matchedProduct) return;
 
             hasOpenedSharedLinkProduct = true;
@@ -1666,7 +1662,10 @@
             filterProductsFast();
 
             setTimeout(() => {
-                const cardEl = document.querySelector(`.product-card[data-id="${matchedProduct.id}"]`);
+                const escapedId = typeof CSS !== 'undefined' && CSS.escape
+                    ? CSS.escape(String(matchedProduct.id))
+                    : String(matchedProduct.id).replace(/"/g, '\\"');
+                const cardEl = document.querySelector(`.product-card[data-id="${escapedId}"]`);
                 if (cardEl) {
                     cardEl.classList.add('shared-highlight');
                     cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1822,6 +1821,9 @@
         function sanitizeUrl(url, fallback = '') {
             const trimmed = String(url ?? '').trim();
             if (!trimmed) return fallback;
+            if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,[a-zA-Z0-9+/=]+$/i.test(trimmed)) {
+                return trimmed;
+            }
             try {
                 const parsed = new URL(trimmed, window.location.origin);
                 if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
@@ -3188,6 +3190,7 @@ ${itemsSummary}
                 syncPriceSliderBounds();
                 filterProductsFast();
                 updateCartUI();
+                openSharedProductFromUrl();
             }
             if (!changedKey || changedKey === 'aurelia_pro_cart') {
                 cart = safeReadStorage('aurelia_pro_cart', []);
