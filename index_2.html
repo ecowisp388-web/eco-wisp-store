@@ -1634,8 +1634,8 @@
             showToast("পণ্যটির লিংক কপি হয়েছে");
         }
 
-        function openSharedProductFromUrl() {
-            if (hasOpenedSharedLinkProduct) return;
+        function openSharedProductFromUrl(forceRetry = false) {
+            if (hasOpenedSharedLinkProduct && !forceRetry) return;
             const params = new URLSearchParams(window.location.search);
             const rawId = params.get('product');
             if (!rawId) return;
@@ -1719,7 +1719,7 @@
                     syncPriceSliderBounds();
                     filterProductsFast();
                     updateCartUI();
-                    openSharedProductFromUrl();
+                    openSharedProductFromUrl(true);
                 }
             } catch (_) {}
         }
@@ -3190,7 +3190,7 @@ ${itemsSummary}
                 syncPriceSliderBounds();
                 filterProductsFast();
                 updateCartUI();
-                openSharedProductFromUrl();
+                openSharedProductFromUrl(true);
             }
             if (!changedKey || changedKey === 'aurelia_pro_cart') {
                 cart = safeReadStorage('aurelia_pro_cart', []);
