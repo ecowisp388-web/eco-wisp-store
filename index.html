@@ -49,6 +49,68 @@
         button { cursor: pointer; border: none; background: none; color: inherit; }
         img { display: block; max-width: 100%; }
 
+        /* Admin Login Gate */
+        .auth-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-gate.hidden {
+            display: none;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 28px 24px;
+            box-shadow: 0 24px 60px rgba(2, 6, 23, 0.35);
+            border: 1px solid #e2e8f0;
+        }
+
+        .auth-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.35rem;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .auth-brand i {
+            color: var(--accent);
+            font-size: 1.6rem;
+        }
+
+        .auth-sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .auth-error {
+            background: rgba(239, 68, 68, 0.12);
+            color: #dc2626;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .auth-error.show {
+            display: block;
+        }
+
         .admin-shell { display: flex; min-height: 100vh; }
 
         /* Sidebar */
@@ -336,6 +398,8 @@
         }
 
         .field input[type="text"],
+        .field input[type="email"],
+        .field input[type="password"],
         .field input[type="number"],
         .field input[type="url"],
         .field input[type="color"],
@@ -728,6 +792,33 @@
     </style>
 </head>
 <body>
+    <!-- Admin Login Gate -->
+    <div class="auth-gate" id="adminAuthGate">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <i class="ri-shield-keyhole-fill"></i>
+                <span>AURELIA ADMIN</span>
+            </div>
+            <p class="auth-sub">অ্যাডমিন প্যানেলে প্রবেশ করতে আপনার ইমেইল ও পাসওয়ার্ড দিন।</p>
+
+            <div class="auth-error" id="adminAuthError">ভুল ইমেইল বা পাসওয়ার্ড দিয়েছেন। আবার চেষ্টা করুন।</div>
+
+            <form id="adminLoginForm">
+                <div class="field">
+                    <label for="adminLoginEmail">অ্যাডমিন ইমেইল</label>
+                    <input type="email" id="adminLoginEmail" required autocomplete="username" placeholder="admin@aureliabd.com">
+                </div>
+                <div class="field">
+                    <label for="adminLoginPassword">পাসওয়ার্ড</label>
+                    <input type="password" id="adminLoginPassword" required autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড লিখুন">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">
+                    <i class="ri-login-box-line"></i> অ্যাডমিন প্যানেলে ঢুকুন
+                </button>
+            </form>
+        </div>
+    </div>
+
     <input type="file" id="cloudinaryHiddenFileInput" accept="image/*" style="display:none;">
 
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -776,6 +867,10 @@
                     <i class="ri-external-link-line"></i>
                     <span>লাইভ ওয়েবসাইট দেখুন</span>
                 </a>
+                <button type="button" class="btn btn-secondary btn-sm" id="logoutAdminBtn">
+                    <i class="ri-logout-box-r-line"></i>
+                    <span>লগআউট করুন</span>
+                </button>
                 <button type="button" class="btn btn-danger btn-sm" id="resetAllBtn">
                     <i class="ri-refresh-line"></i>
                     <span>ডিফল্ট রিসেট করুন</span>
@@ -796,8 +891,8 @@
                 </div>
 
                 <div class="topbar-actions">
-                    <span class="cloud-status-pill" title="Cloud: hsm7lsp1 | Preset: E-Commerce product">
-                        <i class="ri-cloud-line"></i> Cloudinary Ready
+                    <span class="cloud-status-pill" id="cloudSyncBadge" title="Firestore & Cloudinary Sync Active">
+                        <i class="ri-cloud-line"></i> Firestore Sync Ready
                     </span>
                     <button type="button" class="btn btn-secondary btn-sm" id="refreshOrdersTopBtn">
                         <i class="ri-refresh-line"></i>
@@ -1218,7 +1313,12 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
-        import { getAuth } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
             getFirestore,
             collection,
@@ -1239,10 +1339,73 @@
             measurementId: "G-PEBS4ZPDSH"
         };
 
+        /* নিজের পছন্দমতো অ্যাডমিন ইমেইল ও পাসওয়ার্ড এখানে সেট করে নিন */
+        const ADMIN_CREDENTIALS = {
+            email: "admin@aureliabd.com",
+            passcode: "Aurelia@2026"
+        };
+        const ADMIN_SESSION_KEY = "aurelia_admin_unlocked_v1";
+
         const app = initializeApp(firebaseConfig);
         try { getAnalytics(app); } catch (_) {}
         const auth = getAuth(app);
         const db = getFirestore(app);
+
+        const authGateEl = document.getElementById("adminAuthGate");
+        const authErrorEl = document.getElementById("adminAuthError");
+        const loginFormEl = document.getElementById("adminLoginForm");
+
+        function unlockAdminUI() {
+            sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+            authGateEl.classList.add("hidden");
+            authErrorEl.classList.remove("show");
+        }
+
+        function lockAdminUI() {
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            authGateEl.classList.remove("hidden");
+        }
+
+        if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
+            authGateEl.classList.add("hidden");
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                unlockAdminUI();
+            } else if (sessionStorage.getItem(ADMIN_SESSION_KEY) !== "1") {
+                lockAdminUI();
+            }
+        });
+
+        loginFormEl.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const emailInput = document.getElementById("adminLoginEmail").value.trim();
+            const passInput = document.getElementById("adminLoginPassword").value;
+            authErrorEl.classList.remove("show");
+
+            try {
+                await signInWithEmailAndPassword(auth, emailInput, passInput);
+                unlockAdminUI();
+                showToast("অ্যাডমিন প্যানেলে স্বাগতম");
+                return;
+            } catch (_) {}
+
+            const emailMatch = emailInput.toLowerCase() === ADMIN_CREDENTIALS.email.toLowerCase();
+            const passMatch = passInput === ADMIN_CREDENTIALS.passcode;
+            if (emailMatch && passMatch) {
+                unlockAdminUI();
+                showToast("অ্যাডমিন প্যানেলে স্বাগতম");
+            } else {
+                authErrorEl.classList.add("show");
+            }
+        });
+
+        document.getElementById("logoutAdminBtn").addEventListener("click", async () => {
+            try { await signOut(auth); } catch (_) {}
+            lockAdminUI();
+            showToast("লগআউট সম্পন্ন হয়েছে");
+        });
 
         const CLOUDINARY_CONFIG = {
             cloudName: "hsm7lsp1",
@@ -1436,7 +1599,7 @@
             }
         }
 
-        async function syncCatalogToFirestore() {
+        async function syncCatalogToFirestore(notifySuccess = false) {
             try {
                 await setDoc(doc(db, "storeConfig", "main"), {
                     banners,
@@ -1444,17 +1607,24 @@
                     products,
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
-            } catch (_) {}
+                if (notifySuccess) {
+                    showToast("Firestore-এ সিঙ্ক হয়েছে—সব মোবাইলে দেখা যাবে");
+                }
+            } catch (_) {
+                if (notifySuccess) {
+                    showToast("লোকাল সেভ হয়েছে; Firestore সিঙ্ক যাচাই করুন", true);
+                }
+            }
         }
 
-        function syncProductsAndStockStorage() {
+        function syncProductsAndStockStorage(notifySuccess = false) {
             writeStorage(STORAGE_KEYS.products, products);
             const stockMap = {};
             products.forEach(p => {
                 stockMap[p.id] = Math.max(0, Number(p.stock ?? 0));
             });
             writeStorage(STORAGE_KEYS.stock, stockMap);
-            syncCatalogToFirestore();
+            syncCatalogToFirestore(notifySuccess);
         }
 
         async function fetchOrdersFromFirestore() {
@@ -1523,7 +1693,7 @@
 
         function deleteCategoryAndProducts(slug, label) {
             products = products.filter(p => buildCategorySlug(resolveCategoryDisplay(p)) !== slug);
-            syncProductsAndStockStorage();
+            syncProductsAndStockStorage(true);
             renderProductsTable();
             refreshCategoryUI();
             updateStats();
@@ -1585,7 +1755,7 @@
             toast.style.borderLeftColor = isError ? 'var(--danger)' : 'var(--success)';
             toast.classList.add('show');
             clearTimeout(showToast._t);
-            showToast._t = setTimeout(() => toast.classList.remove('show'), 2600);
+            showToast._t = setTimeout(() => toast.classList.remove('show'), 2800);
         }
 
         function loadOrdersOnly() {
@@ -1629,7 +1799,7 @@
             loadOrdersOnly();
 
             writeStorage(STORAGE_KEYS.banners, banners);
-            syncProductsAndStockStorage();
+            syncProductsAndStockStorage(false);
             writeStorage(STORAGE_KEYS.settings, settings);
         }
 
@@ -1951,7 +2121,7 @@
             }
             banners = banners.filter(item => item.id !== id);
             writeStorage(STORAGE_KEYS.banners, banners);
-            syncCatalogToFirestore();
+            syncCatalogToFirestore(true);
             renderBanners();
             updateStats();
             showToast("ব্যানার মুছে ফেলা হয়েছে");
@@ -2017,7 +2187,6 @@
                     ? { ...b, tag, title, subtitle, image: urlInput }
                     : b
                 );
-                showToast("ব্যানার আপডেট হয়েছে");
             } else {
                 banners.push({
                     id: Date.now(),
@@ -2026,11 +2195,10 @@
                     subtitle,
                     image: urlInput
                 });
-                showToast("নতুন ব্যানার যোগ হয়েছে");
             }
 
             writeStorage(STORAGE_KEYS.banners, banners);
-            syncCatalogToFirestore();
+            syncCatalogToFirestore(true);
             renderBanners();
             updateStats();
             resetBannerForm();
@@ -2175,7 +2343,7 @@
 
         function deleteProduct(id) {
             products = products.filter(item => item.id !== id);
-            syncProductsAndStockStorage();
+            syncProductsAndStockStorage(true);
             renderProductsTable();
             refreshCategoryUI();
             updateStats();
@@ -2249,7 +2417,6 @@
                     ? { ...p, title, category, categoryName, price, oldPrice, stock, badge, stageBg, isCutout, desc, slides: cleanedSlides }
                     : p
                 );
-                showToast("পণ্য আপডেট হয়েছে");
             } else {
                 products.unshift({
                     id: Date.now(),
@@ -2265,10 +2432,9 @@
                     desc,
                     slides: cleanedSlides
                 });
-                showToast("নতুন পণ্য যোগ হয়েছে");
             }
 
-            syncProductsAndStockStorage();
+            syncProductsAndStockStorage(true);
             renderProductsTable();
             refreshCategoryUI();
             updateStats();
@@ -2347,8 +2513,7 @@
             };
 
             writeStorage(STORAGE_KEYS.settings, settings);
-            syncCatalogToFirestore();
-            showToast("সব লোগো, বাটন ও লেখা সেভ হয়েছে");
+            syncCatalogToFirestore(true);
         });
 
         document.getElementById('resetAllBtn').addEventListener('click', () => {
@@ -2356,9 +2521,9 @@
             products = DEFAULT_PRODUCTS.map(p => ({ ...p }));
             settings = { ...DEFAULT_SETTINGS, buttons: { ...DEFAULT_SETTINGS.buttons } };
             writeStorage(STORAGE_KEYS.banners, banners);
-            syncProductsAndStockStorage();
+            syncProductsAndStockStorage(false);
             writeStorage(STORAGE_KEYS.settings, settings);
-            syncCatalogToFirestore();
+            syncCatalogToFirestore(true);
             renderBanners();
             renderProductsTable();
             refreshCategoryUI();
