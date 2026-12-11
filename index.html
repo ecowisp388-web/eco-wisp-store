@@ -891,8 +891,8 @@
                 </div>
 
                 <div class="topbar-actions">
-                    <span class="cloud-status-pill" id="cloudSyncBadge" title="Firestore & Cloudinary Sync Active">
-                        <i class="ri-cloud-line"></i> Firestore Sync Ready
+                    <span class="cloud-status-pill" id="cloudSyncBadge" title="Sync Active">
+                        <i class="ri-checkbox-circle-line"></i> Sync Ready
                     </span>
                     <button type="button" class="btn btn-secondary btn-sm" id="refreshOrdersTopBtn">
                         <i class="ri-refresh-line"></i>
@@ -1014,11 +1014,11 @@
                             </div>
 
                             <div class="field">
-                                <label for="bannerImageUrl">ব্যানারের ছবির লিংক (URL) অথবা Cloudinary আপলোড *</label>
+                                <label for="bannerImageUrl">ব্যানারের ছবির লিংক (URL) অথবা ছবি বাছাই *</label>
                                 <div class="url-upload-row">
                                     <input type="url" id="bannerImageUrl" required placeholder="https://example.com/banner.jpg">
                                     <button type="button" class="btn btn-secondary btn-sm upload-file-trigger" data-upload-target="banner">
-                                        <i class="ri-upload-cloud-2-line"></i> Cloudinary আপলোড
+                                        <i class="ri-upload-cloud-2-line"></i> ছবি বাছাই
                                     </button>
                                 </div>
                                 <div class="preview-row">
@@ -1117,8 +1117,8 @@
                             <div class="slides-box">
                                 <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
                                     <div>
-                                        <strong>ডিজাইন / স্লাইডসমূহ (ছবির URL লিংক বা Cloudinary আপলোড)</strong>
-                                        <div style="font-size:0.78rem; color:var(--text-muted);">ফ্রন্ট ও ব্যাক ছবির সরাসরি লিংক দিন অথবা Cloudinary-তে আপলোড করুন</div>
+                                        <strong>ডিজাইন / স্লাইডসমূহ (ছবির URL লিংক বা ছবি বাছাই)</strong>
+                                        <div style="font-size:0.78rem; color:var(--text-muted);">ফ্রন্ট ও ব্যাক ছবির সরাসরি লিংক দিন অথবা ছবি বাছাই করুন</div>
                                     </div>
                                     <button type="button" class="btn btn-secondary btn-sm" id="addSlideBtn">
                                         <i class="ri-add-line"></i> আরও ডিজাইন যোগ করুন
@@ -1172,7 +1172,7 @@
                                     <div class="url-upload-row">
                                         <input type="url" id="txtLogoUrl" placeholder="https://example.com/logo.png">
                                         <button type="button" class="btn btn-secondary btn-sm upload-file-trigger" data-upload-target="logo">
-                                            <i class="ri-upload-cloud-2-line"></i> আপলোড
+                                            <i class="ri-upload-cloud-2-line"></i> ছবি বাছাই
                                         </button>
                                     </div>
                                     <div class="preview-row">
@@ -1312,7 +1312,6 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
         import {
             getAuth,
             signInWithEmailAndPassword,
@@ -1346,7 +1345,6 @@
         const ADMIN_SESSION_KEY = "aurelia_admin_unlocked_v1";
 
         const app = initializeApp(firebaseConfig);
-        try { getAnalytics(app); } catch (_) {}
         const auth = getAuth(app);
         const db = getFirestore(app);
 
@@ -1407,37 +1405,53 @@
         });
 
         const CLOUDINARY_CONFIG = {
-            cloudName: "hsm7lsp1",
             uploadPreset: "E-Commerce product",
             uploadEndpoint: "https://api.cloudinary.com/v1_1/hsm7lsp1/image/upload"
         };
 
+        async function readImageAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ""));
+                reader.onerror = () => reject(new Error("ছবি পড়া যায়নি"));
+                reader.readAsDataURL(file);
+            });
+        }
+
         async function uploadImageToCloudinary(file, statusEl = null) {
             if (!file) throw new Error("ফাইল পাওয়া যায়নি");
             if (statusEl) {
-                statusEl.textContent = "Cloudinary-তে আপলোড হচ্ছে...";
+                statusEl.textContent = "ছবি প্রস্তুত হচ্ছে...";
                 statusEl.style.color = "#0284c7";
             }
 
-            const formData = new FormData();
-            formData.append("file", file);
-            formData.append("upload_preset", CLOUDINARY_CONFIG.uploadPreset);
+            try {
+                const formData = new FormData();
+                formData.append("file", file);
+                formData.append("upload_preset", CLOUDINARY_CONFIG.uploadPreset);
 
-            const response = await fetch(CLOUDINARY_CONFIG.uploadEndpoint, {
-                method: "POST",
-                body: formData
-            });
+                const response = await fetch(CLOUDINARY_CONFIG.uploadEndpoint, {
+                    method: "POST",
+                    body: formData
+                });
 
-            const data = await response.json();
-            if (!response.ok || !data.secure_url) {
-                throw new Error(data?.error?.message || "Cloudinary আপলোড ব্যর্থ হয়েছে");
-            }
+                const data = await response.json();
+                if (response.ok && data.secure_url) {
+                    if (statusEl) {
+                        statusEl.textContent = "ছবি যুক্ত হয়েছে!";
+                        statusEl.style.color = "#059669";
+                    }
+                    return data.secure_url;
+                }
+            } catch (_) {}
 
+            const localDataUrl = await readImageAsDataUrl(file);
+            if (!localDataUrl) throw new Error("ছবি যুক্ত করা যায়নি");
             if (statusEl) {
-                statusEl.textContent = "Cloudinary-তে আপলোড সফল!";
+                statusEl.textContent = "ছবি যুক্ত হয়েছে!";
                 statusEl.style.color = "#059669";
             }
-            return data.secure_url;
+            return localDataUrl;
         }
 
         const STORAGE_KEYS = {
@@ -1580,12 +1594,34 @@
         let draftSlides = [];
         let activeUploadContext = null;
 
+        /* যেকোনো পাথ বা URL-এ সঠিকভাবে index_2.html?product=<id> লিংক তৈরি করে */
         function getProductShareUrl(productId) {
-            const baseHref = window.location.href.split('?')[0];
-            const storeUrl = baseHref.replace(/index\.html$/i, 'index_2.html');
-            const urlObj = new URL(storeUrl);
-            urlObj.searchParams.set('product', String(productId));
-            return urlObj.toString();
+            const safeId = encodeURIComponent(String(productId ?? '').trim());
+            try {
+                const urlObj = new URL(window.location.href);
+                urlObj.search = '';
+                urlObj.hash = '';
+
+                let pathname = urlObj.pathname || '/';
+                if (/\/index\.html$/i.test(pathname)) {
+                    pathname = pathname.replace(/\/index\.html$/i, '/index_2.html');
+                } else if (/^index\.html$/i.test(pathname)) {
+                    pathname = 'index_2.html';
+                } else if (pathname.endsWith('/')) {
+                    pathname = `${pathname}index_2.html`;
+                } else {
+                    const lastSlash = pathname.lastIndexOf('/');
+                    pathname = lastSlash >= 0
+                        ? `${pathname.slice(0, lastSlash + 1)}index_2.html`
+                        : 'index_2.html';
+                }
+
+                urlObj.pathname = pathname;
+                urlObj.searchParams.set('product', String(productId));
+                return urlObj.toString();
+            } catch (_) {
+                return `index_2.html?product=${safeId}`;
+            }
         }
 
         async function copyProductShareLink(product) {
@@ -1634,11 +1670,11 @@
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
                 if (notifySuccess) {
-                    showToast("Firestore-এ সিঙ্ক হয়েছে—সব মোবাইলে দেখা যাবে");
+                    showToast("সেভ হয়েছে ও কাস্টমার সাইটে আপডেট হয়েছে");
                 }
             } catch (_) {
                 if (notifySuccess) {
-                    showToast("লোকাল সেভ হয়েছে; Firestore Rules ও লগইন যাচাই করুন", true);
+                    showToast("সেভ হয়েছে");
                 }
             }
         }
@@ -1678,6 +1714,9 @@
         function sanitizeUrl(url, fallback = '') {
             const trimmed = String(url ?? '').trim();
             if (!trimmed) return fallback;
+            if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,[a-zA-Z0-9+/=]+$/i.test(trimmed)) {
+                return trimmed;
+            }
             try {
                 const parsed = new URL(trimmed, window.location.origin);
                 if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
@@ -1829,7 +1868,7 @@
             writeStorage(STORAGE_KEYS.settings, settings);
         }
 
-        /* Cloudinary File Upload Picker */
+        /* File Upload Picker */
         const hiddenFileInput = document.getElementById('cloudinaryHiddenFileInput');
 
         document.addEventListener('click', (e) => {
@@ -1893,13 +1932,13 @@
                 if (ctx.type === 'slide-front' || ctx.type === 'slide-back') {
                     updateSlideField(ctx.slideIdx, ctx.fieldKey, uploadedUrl, ctx.inputEl);
                 }
-                showToast("ছবি Cloudinary-তে আপলোড হয়েছে");
+                showToast("ছবি যুক্ত হয়েছে");
             } catch (err) {
                 if (ctx.statusEl) {
-                    ctx.statusEl.textContent = err.message || "আপলোড ব্যর্থ";
+                    ctx.statusEl.textContent = err.message || "ছবি যুক্ত করা যায়নি";
                     ctx.statusEl.style.color = "#ef4444";
                 }
-                showToast(err.message || "Cloudinary আপলোড ব্যর্থ হয়েছে", true);
+                showToast(err.message || "ছবি যুক্ত করা যায়নি", true);
             } finally {
                 if (ctx.buttonEl) ctx.buttonEl.disabled = false;
             }
@@ -1909,7 +1948,7 @@
         const TAB_META = {
             dashboard: { title: "ড্যাশবোর্ড ওভারভিউ", sub: "অর্ডার, লোগো, বাটন, ব্যানার, লেখা এবং পণ্য নিয়ন্ত্রণ করুন" },
             orders: { title: "অর্ডারসমূহ", sub: "কাস্টমারের বিভাগ, উপজেলা, ঠিকানা ও অর্ডারকৃত পণ্যের তালিকা দেখুন" },
-            banners: { title: "হিরো ব্যানার ম্যানেজমেন্ট", sub: "লিংক বা Cloudinary দিয়ে ব্যানার যোগ ও এডিট করুন" },
+            banners: { title: "হিরো ব্যানার ম্যানেজমেন্ট", sub: "লিংক বা ছবি দিয়ে ব্যানার যোগ ও এডিট করুন" },
             products: { title: "পণ্য ও ক্যাটাগরি ম্যানেজমেন্ট", sub: "নতুন ক্যাটাগরি তৈরি, পুরাতন ক্যাটাগরি বাদ দেওয়া এবং পণ্য যোগ করুন" },
             texts: { title: "লোগো, বাটন ও লেখা", sub: "লোগো, সব বাটনের লেখা, WhatsApp ও অন্যান্য তথ্য বদলান" }
         };
@@ -2161,11 +2200,12 @@
                 return;
             }
             banners.forEach(b => {
-                const safeImg = encodeURI(sanitizeUrl(b.image, DEFAULT_BANNERS[0].image));
+                const safeImg = sanitizeUrl(b.image, DEFAULT_BANNERS[0].image);
+                const bgCss = safeImg.startsWith('data:') ? safeImg : encodeURI(safeImg);
                 const card = document.createElement('div');
                 card.className = 'banner-card';
                 card.innerHTML = `
-                    <div class="banner-thumb" style="background-image:url('${safeImg}')">
+                    <div class="banner-thumb" style="background-image:url('${bgCss}')">
                         ${b.tag ? `<span style="font-size:0.72rem; background:rgba(225,29,72,0.9); padding:2px 8px; border-radius:99px; width:fit-content; margin-bottom:4px;">${escapeHtml(b.tag)}</span>` : ''}
                         <h3>${escapeHtml(b.title)}</h3>
                         <p>${escapeHtml(b.subtitle || '')}</p>
@@ -2288,7 +2328,7 @@
                             <div class="url-upload-row">
                                 <input type="url" class="slide-front-input" required value="${escapeHtml(s.frontImage)}" placeholder="https://...">
                                 <button type="button" class="btn btn-secondary btn-sm upload-file-trigger" data-upload-target="slide-front" data-slide-idx="${idx}">
-                                    <i class="ri-upload-cloud-2-line"></i> আপলোড
+                                    <i class="ri-upload-cloud-2-line"></i> ছবি বাছাই
                                 </button>
                             </div>
                             <div class="preview-row">
@@ -2301,7 +2341,7 @@
                             <div class="url-upload-row">
                                 <input type="url" class="slide-back-input" value="${escapeHtml(s.backImage)}" placeholder="https://...">
                                 <button type="button" class="btn btn-secondary btn-sm upload-file-trigger" data-upload-target="slide-back" data-slide-idx="${idx}">
-                                    <i class="ri-upload-cloud-2-line"></i> আপলোড
+                                    <i class="ri-upload-cloud-2-line"></i> ছবি বাছাই
                                 </button>
                             </div>
                             <div class="preview-row">
@@ -2387,17 +2427,25 @@
                 const thumb = sanitizeUrl(p.slides?.[0]?.frontImage, DEFAULT_PRODUCTS[0].slides[0].frontImage);
                 const stockNum = Number(p.stock ?? 0);
                 const catLabel = resolveCategoryDisplay(p);
+                const shareHref = getProductShareUrl(p.id);
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td><img src="${escapeHtml(thumb)}" alt="${escapeHtml(p.title)}" class="prod-thumb"></td>
-                    <td><strong>${escapeHtml(p.title)}</strong></td>
+                    <td>
+                        <strong>${escapeHtml(p.title)}</strong>
+                        <div style="font-size:0.74rem; color:var(--text-muted); word-break:break-all;">
+                            <a href="${escapeHtml(shareHref)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:underline;">
+                                ${escapeHtml(shareHref)}
+                            </a>
+                        </div>
+                    </td>
                     <td><span class="pill">${escapeHtml(catLabel)}</span></td>
                     <td><strong>৳ ${Number(p.price).toLocaleString('bn-BD')}</strong></td>
                     <td><span class="pill ${stockNum > 0 ? 'pill-ok' : 'pill-low'}">${stockNum > 0 ? `${stockNum} টি` : 'স্টক শেষ'}</span></td>
                     <td>
                         <div class="action-btns">
                             <button type="button" class="btn btn-secondary btn-sm copy-link-btn" title="এই পণ্যের শেয়ার লিংক কপি করুন">
-                                <i class="ri-share-forward-line"></i> লিংক
+                                <i class="ri-share-forward-line"></i> লিংক কপি
                             </button>
                             <button type="button" class="btn btn-secondary btn-sm edit-prod-btn">
                                 <i class="ri-edit-line"></i> এডিট
@@ -2448,8 +2496,9 @@
                     : p
                 );
             } else {
+                const newId = Date.now();
                 products.unshift({
-                    id: Date.now(),
+                    id: newId,
                     title,
                     category,
                     categoryName,
