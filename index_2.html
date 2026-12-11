@@ -1891,19 +1891,6 @@
                 }
             };
 
-            if (!merged.brandName || String(merged.brandName).trim().toUpperCase() === 'AURELIA') {
-                merged.brandName = 'Eco Wisp';
-            }
-            if (!merged.pageTitle || String(merged.pageTitle).toUpperCase().includes('AURELIA')) {
-                merged.pageTitle = `${merged.brandName} | প্রিমিয়াম স্টোর`;
-            }
-            if (!merged.searchPlaceholder || String(merged.searchPlaceholder).toUpperCase().includes('AURELIA')) {
-                merged.searchPlaceholder = `${merged.brandName}-এ আপনার পছন্দের পণ্য খুঁজুন...`;
-            }
-            if (!merged.copyright || String(merged.copyright).toUpperCase().includes('AURELIA')) {
-                merged.copyright = `© ২০২৬ ${merged.brandName}. সর্বস্বত্ব সংরক্ষিত।`;
-            }
-
             siteSettings = merged;
 
             const savedBanners = safeReadStorage('aurelia_pro_banners', null);
@@ -3086,7 +3073,7 @@
                 .join('\n');
 
             const whatsappMessage =
-`নতুন অর্ডার এসেছে (#${orderId}) — Eco Wisp
+`নতুন অর্ডার এসেছে (#${orderId}) — ${siteSettings.brandName || 'Eco Wisp'}
 --------------------------
 নাম: ${name}
 মোবাইল: ${phone}
