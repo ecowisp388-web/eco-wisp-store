@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <title>AURELIA | প্রিমিয়াম স্টোর</title>
+    <title>Eco Wisp | প্রিমিয়াম স্টোর</title>
+    <meta property="og:title" content="Eco Wisp | প্রিমিয়াম স্টোর">
+    <meta property="og:description" content="প্রিমিয়াম পণ্য ও সহজ অনলাইন শপিং অভিজ্ঞতা — Eco Wisp">
+    <meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1249,7 +1252,7 @@
         <div class="container nav-wrapper">
             <a href="#top" class="logo" id="top">
                 <span id="headerLogoMark"><i class="ri-vip-diamond-fill"></i></span>
-                <span id="headerBrandText">AURELIA</span>
+                <span id="headerBrandText">Eco Wisp</span>
             </a>
 
             <div class="nav-actions">
@@ -1278,7 +1281,7 @@
                     <i class="ri-arrow-left-line"></i>
                 </button>
                 <form class="full-search-form" id="searchForm">
-                    <input type="text" id="searchInput" placeholder="AURELIA-তে আপনার পছন্দের পণ্য খুঁজুন..." aria-label="পণ্য খুঁজুন" autocomplete="off">
+                    <input type="text" id="searchInput" placeholder="Eco Wisp-এ আপনার পছন্দের পণ্য খুঁজুন..." aria-label="পণ্য খুঁজুন" autocomplete="off">
                     <button type="button" class="search-clear-btn" id="searchClearBtn" title="মুছুন" aria-label="সার্চ লেখা মুছুন">
                         <i class="ri-close-circle-fill"></i>
                     </button>
@@ -1379,7 +1382,7 @@
                 <div>
                     <a href="#top" class="logo" id="footerBrandLink" style="color:#ffffff; margin-bottom:12px;">
                         <span id="footerLogoMark"><i class="ri-vip-diamond-fill"></i></span>
-                        <span id="footerBrandText">AURELIA</span>
+                        <span id="footerBrandText">Eco Wisp</span>
                     </a>
                     <p id="footerDescText" style="font-size:0.9rem;">প্রিমিয়াম পণ্য ও সহজ অনলাইন শপিং অভিজ্ঞতা।</p>
                 </div>
@@ -1394,7 +1397,7 @@
                     </ul>
                 </div>
             </div>
-            <div class="footer-bottom" id="footerCopyrightText">&copy; ২০২৬ AURELIA. সর্বস্বত্ব সংরক্ষিত।</div>
+            <div class="footer-bottom" id="footerCopyrightText">&copy; ২০২৬ Eco Wisp. সর্বস্বত্ব সংরক্ষিত।</div>
         </div>
     </footer>
 
@@ -1533,10 +1536,10 @@
         ];
 
         const DEFAULT_SITE_SETTINGS = {
-            brandName: "AURELIA",
+            brandName: "Eco Wisp",
             logoUrl: "",
-            pageTitle: "AURELIA | প্রিমিয়াম স্টোর",
-            searchPlaceholder: "AURELIA-তে আপনার পছন্দের পণ্য খুঁজুন...",
+            pageTitle: "Eco Wisp | প্রিমিয়াম স্টোর",
+            searchPlaceholder: "Eco Wisp-এ আপনার পছন্দের পণ্য খুঁজুন...",
             shippingCharge: 80,
             popularSearches: ["হেডফোন", "ওয়াচ", "স্নিকার্স", "ব্যাকপ্যাক", "সানগ্লাস", "ইলেকট্রনিক্স"],
             features: [
@@ -1560,8 +1563,8 @@
             footerDesc: "প্রিমিয়াম পণ্য ও সহজ অনলাইন শপিং অভিজ্ঞতা।",
             whatsappUrl: DEFAULT_WHATSAPP_REDIRECT,
             phone: "",
-            email: "care@aureliabd.com",
-            copyright: "© ২০২৬ AURELIA. সর্বস্বত্ব সংরক্ষিত।"
+            email: "care@ecowispbd.com",
+            copyright: "© ২০২৬ Eco Wisp. সর্বস্বত্ব সংরক্ষিত।"
         };
 
         let HERO_BANNERS = [];
@@ -1575,6 +1578,13 @@
         let toastTimer = null;
         let hasOpenedSharedLinkProduct = false;
 
+        function syncOgTitle(titleText) {
+            const ogTitleMeta = document.querySelector('meta[property="og:title"]');
+            if (ogTitleMeta && titleText) {
+                ogTitleMeta.setAttribute('content', titleText);
+            }
+        }
+
         function buildProductShareUrl(productId) {
             const url = new URL(window.location.href);
             url.searchParams.set('product', String(productId));
@@ -1584,7 +1594,7 @@
         async function shareProductLink(product) {
             if (!product) return;
             const shareUrl = buildProductShareUrl(product.id);
-            const shareTitle = `${product.title} | ${siteSettings.brandName || 'AURELIA'}`;
+            const shareTitle = `${product.title} | ${siteSettings.brandName || 'Eco Wisp'}`;
             const shareText = `${product.title} — ৳ ${Number(product.price || 0).toLocaleString('bn-BD')}`;
 
             try {
@@ -1860,7 +1870,7 @@
 
         function loadAdminManagedConfig() {
             const savedSettings = safeReadStorage('aurelia_pro_settings', null);
-            siteSettings = {
+            const merged = {
                 ...DEFAULT_SITE_SETTINGS,
                 ...(savedSettings || {}),
                 buttons: {
@@ -1869,12 +1879,28 @@
                 }
             };
 
+            if (!merged.brandName || String(merged.brandName).trim().toUpperCase() === 'AURELIA') {
+                merged.brandName = 'Eco Wisp';
+            }
+            if (!merged.pageTitle || String(merged.pageTitle).toUpperCase().includes('AURELIA')) {
+                merged.pageTitle = `${merged.brandName} | প্রিমিয়াম স্টোর`;
+            }
+            if (!merged.searchPlaceholder || String(merged.searchPlaceholder).toUpperCase().includes('AURELIA')) {
+                merged.searchPlaceholder = `${merged.brandName}-এ আপনার পছন্দের পণ্য খুঁজুন...`;
+            }
+            if (!merged.copyright || String(merged.copyright).toUpperCase().includes('AURELIA')) {
+                merged.copyright = `© ২০২৬ ${merged.brandName}. সর্বস্বত্ব সংরক্ষিত।`;
+            }
+
+            siteSettings = merged;
+
             const savedBanners = safeReadStorage('aurelia_pro_banners', null);
             HERO_BANNERS = Array.isArray(savedBanners) && savedBanners.length
                 ? savedBanners
                 : DEFAULT_HERO_BANNERS.map(b => ({ ...b }));
 
             document.title = siteSettings.pageTitle || DEFAULT_SITE_SETTINGS.pageTitle;
+            syncOgTitle(document.title);
             document.getElementById('headerBrandText').textContent = siteSettings.brandName || DEFAULT_SITE_SETTINGS.brandName;
             document.getElementById('footerBrandText').textContent = siteSettings.brandName || DEFAULT_SITE_SETTINGS.brandName;
             renderLogoMarks();
@@ -2963,7 +2989,7 @@
                 return;
             }
 
-            const orderId = 'AUR-' + Math.floor(100000 + Math.random() * 900000);
+            const orderId = 'ECW-' + Math.floor(100000 + Math.random() * 900000);
             const name = document.getElementById('custName').value.trim();
             const phone = document.getElementById('custPhone').value.trim();
             const division = document.getElementById('custDivision').value.trim();
@@ -3041,7 +3067,7 @@
                 .join('\n');
 
             const whatsappMessage =
-`নতুন অর্ডার এসেছে (#${orderId})
+`নতুন অর্ডার এসেছে (#${orderId}) — Eco Wisp
 --------------------------
 নাম: ${name}
 মোবাইল: ${phone}
