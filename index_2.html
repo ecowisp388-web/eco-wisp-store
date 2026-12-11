@@ -375,7 +375,7 @@
             border-radius: var(--radius-md);
             overflow: hidden;
             box-shadow: var(--shadow-md);
-            background: #090d16;
+            background: #1e293b;
             touch-action: pan-y;
         }
 
@@ -390,23 +390,33 @@
             flex: 0 0 100%;
             width: 100%;
             position: relative;
-            min-height: 225px;
+            min-height: 235px;
             padding: 36px 40px;
             color: #ffffff;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            background-size: cover;
-            background-position: center;
+            background-color: #1e293b;
             overflow: hidden;
+        }
+
+        .hero-slide-bg-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            pointer-events: none;
         }
 
         .hero-slide::before {
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(110deg, rgba(9, 13, 22, 0.88) 0%, rgba(15, 23, 42, 0.58) 55%, rgba(15, 23, 42, 0.25) 100%);
+            background: linear-gradient(105deg, rgba(9, 13, 22, 0.78) 0%, rgba(15, 23, 42, 0.42) 55%, rgba(15, 23, 42, 0.12) 100%);
             z-index: 1;
+            pointer-events: none;
         }
 
         .hero-slide-content {
@@ -2258,28 +2268,35 @@
         let currentHeroIdx = 0;
         let heroAutoTimer = null;
 
+        function resolveBannerImage(banner) {
+            const raw = banner?.image || banner?.img || banner?.url || banner?.photo || "";
+            return sanitizeUrl(raw, "");
+        }
+
         function renderHeroBanners() {
             const track = document.getElementById('heroTrack');
             const dots = document.getElementById('heroDots');
             if (!track || !dots || !HERO_BANNERS.length) return;
 
             track.innerHTML = HERO_BANNERS.map((banner, idx) => {
-                const safeImg = sanitizeUrl(banner.image, "");
-                const bgUrlCss = safeImg ? encodeURI(safeImg) : "";
-                const bgStyle = bgUrlCss
-                    ? `background-image: linear-gradient(110deg, rgba(9, 13, 22, 0.88) 0%, rgba(15, 23, 42, 0.58) 55%, rgba(15, 23, 42, 0.25) 100%), url("${bgUrlCss}");`
-                    : `background: linear-gradient(125deg, #090d16 0%, #1e1b4b 55%, #3b0d2c 100%);`;
+                const safeImg = resolveBannerImage(banner);
+                const bgImgHtml = safeImg
+                    ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(banner.title || `ব্যানার ${idx + 1}`)}" class="hero-slide-bg-img" loading="eager" decoding="async">`
+                    : '';
 
                 return `
-                    <div class="hero-slide" style="${bgStyle}">
+                    <div class="hero-slide">
+                        ${bgImgHtml}
                         <div class="hero-slide-content">
                             ${banner.tag ? `<span class="hero-tag"><i class="ri-sparkling-fill"></i> ${escapeHtml(banner.tag)}</span>` : ''}
-                            ${idx === 0 ? `<h1>${escapeHtml(banner.title)}</h1>` : `<h2>${escapeHtml(banner.title)}</h2>`}
+                            ${idx === 0 ? `<h1>${escapeHtml(banner.title || '')}</h1>` : `<h2>${escapeHtml(banner.title || '')}</h2>`}
                             ${banner.subtitle ? `<p>${escapeHtml(banner.subtitle)}</p>` : ''}
                         </div>
                     </div>
                 `;
             }).join('');
+
+            applyImageFallbacks(track);
 
             dots.innerHTML = '';
             HERO_BANNERS.forEach((_, idx) => {
