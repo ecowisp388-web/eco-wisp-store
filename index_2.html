@@ -2095,10 +2095,6 @@
         }
 
         function renderSearchChipsPanel() {
-            const popularList = Array.isArray(siteSettings.popularSearches) && siteSettings.popularSearches.length
-                ? siteSettings.popularSearches
-                : DEFAULT_SITE_SETTINGS.popularSearches;
-
             const recentHtml = recentSearches.length
                 ? `
                     <div class="search-section-block">
@@ -2111,15 +2107,7 @@
                 `
                 : '';
 
-            fullSearchBodyContent.innerHTML = `
-                ${recentHtml}
-                <div class="search-section-block">
-                    <div class="search-section-head">
-                        <span class="search-section-title"><i class="ri-fire-line" style="color:var(--accent);"></i> জনপ্রিয় সার্চ</span>
-                    </div>
-                    <div class="search-chips" id="popularSearchChips"></div>
-                </div>
-            `;
+            fullSearchBodyContent.innerHTML = `${recentHtml}`;
 
             document.getElementById('clearRecentSearchesBtn')?.addEventListener('click', clearRecentSearches);
 
@@ -2132,18 +2120,6 @@
                     chip.innerHTML = `<i class="ri-history-line"></i> ${escapeHtml(term)}`;
                     chip.addEventListener('click', () => applySearchTerm(term));
                     recentChipsEl.appendChild(chip);
-                });
-            }
-
-            const popularChipsEl = document.getElementById('popularSearchChips');
-            if (popularChipsEl) {
-                popularList.forEach(term => {
-                    const chip = document.createElement('button');
-                    chip.type = 'button';
-                    chip.className = 'search-chip';
-                    chip.innerHTML = `<i class="ri-search-line"></i> ${escapeHtml(term)}`;
-                    chip.addEventListener('click', () => applySearchTerm(term));
-                    popularChipsEl.appendChild(chip);
                 });
             }
         }
@@ -2964,7 +2940,7 @@
                     <div class="form-group">
                         <label for="custPayment">পেমেন্ট মেথড</label>
                         <select id="custPayment">
-                            <option value="ক্যাশ অন ডেলিভারি">ক্যাশ অন ডেলিভারি</option>
+                            <option value="প্রথমে অর্ধেক, বাকি অর্ধেক ডেলিভারি দেয়ার পর">প্রথমে অর্ধেক, বাকি অর্ধেক ডেলিভারি দেয়ার পর</option>
                             <option value="বিকাশ">বিকাশ</option>
                             <option value="নগদ">নগদ</option>
                             <option value="কার্ড">কার্ড</option>
