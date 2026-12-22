@@ -801,14 +801,14 @@
                 <i class="ri-shield-keyhole-fill"></i>
                 <span>AURELIA ADMIN</span>
             </div>
-            <p class="auth-sub">অ্যাডমিন প্যানেলে প্রবেশ করতে আপনার ইমেইল ও পাসওয়ার্ড দিন।</p>
+            <p class="auth-sub">অ্যাডমিন প্যানেলে প্রবেশ করতে আপনার আইডি/ইমেইল ও পাসওয়ার্ড দিন।</p>
 
             <div class="auth-error" id="adminAuthError">ভুল ইমেইল বা পাসওয়ার্ড দিয়েছেন। আবার চেষ্টা করুন।</div>
 
             <form id="adminLoginForm">
                 <div class="field">
-                    <label for="adminLoginEmail">অ্যাডমিন কোড / আইডি</label>
-                    <input type="email" id="adminLoginEmail" required autocomplete="username" placeholder="অ্যাডমিন আইডি বা কোড লিখুন">
+                    <label for="adminLoginEmail">অ্যাডমিন কোড / ইমেইল</label>
+                    <input type="text" id="adminLoginEmail" required autocomplete="username" placeholder="অ্যাডমিন আইডি বা ইমেইল লিখুন">
                 </div>
                 <div class="field">
                     <label for="adminLoginPassword">পাসওয়ার্ড</label>
@@ -1446,8 +1446,6 @@
             appId: "1:161463924470:web:97944fdf04140ec0a4ded7",
             measurementId: "G-PEBS4ZPDSH"
         };
-
-        import { getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const ADMIN_SESSION_KEY = "aurelia_admin_unlocked_v1";
         const ADMIN_SECURITY_DOC = ["adminSecurity", "panelConfig"];
