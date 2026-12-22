@@ -233,7 +233,7 @@
                         <div class="stat-card"><div><div class="stat-label">হিরো ব্যানার</div><div class="stat-value" id="statBanners">0</div></div><div class="stat-icon"><i class="ri-slideshow-line"></i></div></div>
                         <div class="stat-card"><div><div class="stat-label">মোট স্টক ইউনিট</div><div class="stat-value" id="statStock">0</div></div><div class="stat-icon"><i class="ri-stack-line"></i></div></div>
                         <div class="stat-card"><div><div class="stat-label">স্টক শেষ পণ্য</div><div class="stat-value" id="statOutStock" style="color:var(--danger);">0</div></div><div class="stat-icon"><i class="ri-alert-line"></i></div></div>
-                        </div><div class="stat-icon" style="background:rgba(16,185,129,0.14); color:#059669;"><i class="ri-coin-line"></i></div></div>
+                    </div>
                     </div>
                     <div class="card">
                         <div class="card-head"><h2><i class="ri-flashlight-line"></i> দ্রুত শর্টকাট</h2></div>
@@ -429,7 +429,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, getDocs, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyA_rjuq6aILsWEls72ElpbUKSxSfbm2UKY",
