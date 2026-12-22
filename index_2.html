@@ -523,7 +523,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, collection, doc, getDoc, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, increment, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyA_rjuq6aILsWEls72ElpbUKSxSfbm2UKY",
@@ -620,6 +620,7 @@
         }
         function getStatusMeta(status) {
             switch (status) {
+                case 'Confirmed':
                 case 'InProgress': return { label: 'কাজ চলছে', cls: 'st-progress', icon: 'ri-loader-4-line' };
                 case 'OutForDelivery': return { label: 'ডেলিভারি হচ্ছে', cls: 'st-delivery', icon: 'ri-truck-line' };
                 case 'Delivered':
@@ -811,6 +812,19 @@
                         const stockMap = {};
                         data.products.forEach(p => { stockMap[p.id] = Math.max(0, Number(p.stock ?? 0)); });
                         safeWriteStorage('aurelia_pro_stock', stockMap);
+                    }
+                    if (Array.isArray(data.posts)) {
+                        const localPosts = safeReadStorage('eco_wisp_store_posts', []);
+                        const mergedPosts = data.posts.map(cp => {
+                            const lp = Array.isArray(localPosts) ? localPosts.find(x => String(x.id) === String(cp.id)) : null;
+                            return {
+                                ...cp,
+                                likes: Math.max(Number(cp.likes || 0), Number(lp?.likes || 0)),
+                                dislikes: Math.max(Number(cp.dislikes || 0), Number(lp?.dislikes || 0))
+                            };
+                        });
+                        safeWriteStorage('eco_wisp_store_posts', mergedPosts);
+                        renderStorePosts();
                     }
                     loadAdminManagedConfig();
                     loadProductsCatalog();
@@ -1616,18 +1630,68 @@ ${itemsSummary}
 
         const POSTS_STORAGE_KEY = "eco_wisp_store_posts";
         const POST_REACTIONS_KEY = "eco_wisp_post_reactions";
-        const DEFAULT_POSTS = [{ id: "post-1", author: "Eco Wisp", timeLabel: "3 hours ago", text: "নতুন হ্যান্ডমেড পণ্য ও স্টাইলিং নিয়ে আমাদের নতুন আপডেট! আপনাদের কেমন লাগলো জানাবেন।", image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1000&q=80", caption: "Eco Wisp Editorial Showcase", taggedProductId: "", taggedProductTitle: "Hand Made Book / Custom T-shirt", likes: 124, dislikes: 2 }];
-        function getStorePosts() { const saved = safeReadStorage(POSTS_STORAGE_KEY, null); return Array.isArray(saved) && saved.length ? saved : DEFAULT_POSTS; }
+        const DEFAULT_POSTS = [{ id: "post-1", author: "Eco Wisp", status: "published", timeLabel: "3 hours ago", text: "নতুন হ্যান্ডমেড পণ্য ও স্টাইলিং নিয়ে আমাদের নতুন আপডেট! আপনাদের কেমন লাগলো জানাবেন।", image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1000&q=80", caption: "Eco Wisp Editorial Showcase", taggedProductId: "", taggedProductTitle: "Hand Made Book / Custom T-shirt", likes: 124, dislikes: 2 }];
+        function getStorePosts() {
+            const saved = safeReadStorage(POSTS_STORAGE_KEY, null);
+            const list = Array.isArray(saved) && saved.length ? saved : DEFAULT_POSTS;
+            return list.filter(p => (p.status || 'published') !== 'draft');
+        }
+        function getPostBodyText(post) {
+            const parts = [];
+            if (post.title) parts.push(String(post.title).trim());
+            const body = String(post.text || post.content || post.excerpt || '').trim();
+            if (body && body !== String(post.title || '').trim()) parts.push(body);
+            return parts.join('\n\n');
+        }
+        function buildPostShareUrl(postId) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('post', String(postId));
+            url.hash = 'postsFeedSection';
+            return url.toString();
+        }
+        function scrollToSharedPostIfAny() {
+            const params = new URLSearchParams(window.location.search);
+            const rawPostId = params.get('post');
+            if (!rawPostId) return;
+            const escaped = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(rawPostId)) : String(rawPostId).replace(/"/g, '\\"');
+            const card = document.querySelector(`.post-card[data-post-id="${escaped}"]`);
+            if (card) {
+                card.classList.add('shared-highlight');
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => card.classList.remove('shared-highlight'), 2800);
+            }
+        }
+        async function syncPostReactionToFirestore(postId, deltaLike, deltaDislike) {
+            try {
+                const postRef = doc(db, "posts", String(postId));
+                await runTransaction(db, async (tx) => {
+                    const snap = await tx.get(postRef);
+                    if (!snap.exists()) return;
+                    const data = snap.data() || {};
+                    const nextLikes = Math.max(0, Number(data.likes || 0) + deltaLike);
+                    const nextDislikes = Math.max(0, Number(data.dislikes || 0) + deltaDislike);
+                    tx.update(postRef, { likes: nextLikes, dislikes: nextDislikes });
+                });
+            } catch (_) {
+                try {
+                    await updateDoc(doc(db, "posts", String(postId)), {
+                        likes: increment(deltaLike),
+                        dislikes: increment(deltaDislike)
+                    });
+                } catch (_) {}
+            }
+        }
 
         function renderStorePosts() {
             const listEl = document.getElementById('postsFeedList'); if (!listEl) return;
             const posts = getStorePosts(); const reactions = safeReadStorage(POST_REACTIONS_KEY, {});
             listEl.innerHTML = posts.map(post => {
                 const pid = String(post.id), myReact = reactions[pid] || '';
-                const baseLikes = Number(post.likes || 0) + (myReact === 'like' ? 1 : 0);
-                const baseDislikes = Number(post.dislikes || 0) + (myReact === 'dislike' ? 1 : 0);
-                const fullText = String(post.text || ''), isLong = fullText.length > 130, shortText = isLong ? fullText.slice(0, 130) + '...' : fullText;
+                const baseLikes = Math.max(0, Number(post.likes || 0));
+                const baseDislikes = Math.max(0, Number(post.dislikes || 0));
+                const fullText = getPostBodyText(post), isLong = fullText.length > 130, shortText = isLong ? fullText.slice(0, 130) + '...' : fullText;
                 const safeImg = sanitizeUrl(post.image || '', ''), taggedTitle = String(post.taggedProductTitle || '').trim(), taggedId = String(post.taggedProductId || '').trim(), logoUrl = sanitizeUrl(siteSettings.logoUrl, '');
+                const captionText = String(post.caption || post.category || '').trim();
                 return `
                     <article class="post-card" data-post-id="${escapeHtml(pid)}">
                         <div class="post-author-row">
@@ -1636,7 +1700,7 @@ ${itemsSummary}
                         </div>
                         <div class="post-text" data-full="${escapeHtml(fullText)}" data-short="${escapeHtml(shortText)}" data-expanded="0">${escapeHtml(isLong ? shortText : fullText)}</div>
                         ${isLong ? `<button type="button" class="post-read-more">Read more</button>` : ''}
-                        ${safeImg ? `<div class="post-media-wrap"><img src="${escapeHtml(safeImg)}" alt="${escapeHtml(post.caption || post.author || 'Post')}" loading="lazy">${post.caption ? `<div class="post-media-caption">${escapeHtml(post.caption)}</div>` : ''}</div>` : ''}
+                        ${safeImg ? `<div class="post-media-wrap"><img src="${escapeHtml(safeImg)}" alt="${escapeHtml(captionText || post.author || 'Post')}" loading="lazy">${captionText ? `<div class="post-media-caption">${escapeHtml(captionText)}</div>` : ''}</div>` : ''}
                         <div class="post-actions-row">
                             <button type="button" class="post-action-btn post-like-btn ${myReact === 'like' ? 'active' : ''}"><i class="ri-thumb-up-${myReact === 'like' ? 'fill' : 'line'}"></i><span>${baseLikes}</span></button>
                             <button type="button" class="post-action-btn post-dislike-btn ${myReact === 'dislike' ? 'active' : ''}"><i class="ri-thumb-down-${myReact === 'dislike' ? 'fill' : 'line'}"></i><span>${baseDislikes}</span></button>
@@ -1647,34 +1711,72 @@ ${itemsSummary}
                 `;
             }).join('');
             listEl.querySelectorAll('.post-card').forEach(card => {
-                const pid = card.dataset.postId, readMoreBtn = card.querySelector('.post-read-more'), textEl = card.querySelector('.post-text');
+                const pid = card.dataset.postId;
+                const postObj = posts.find(p => String(p.id) === String(pid)) || {};
+                const readMoreBtn = card.querySelector('.post-read-more'), textEl = card.querySelector('.post-text');
                 readMoreBtn?.addEventListener('click', () => {
                     const expanded = textEl.dataset.expanded === '1';
                     textEl.textContent = expanded ? textEl.dataset.short : textEl.dataset.full;
                     textEl.dataset.expanded = expanded ? '0' : '1'; readMoreBtn.textContent = expanded ? 'Read more' : 'Show less';
                 });
-                const toggleReact = (type) => {
+                const toggleReact = async (type) => {
                     const cur = safeReadStorage(POST_REACTIONS_KEY, {});
-                    cur[pid] = cur[pid] === type ? '' : type;
+                    const prevReact = cur[pid] || '';
+                    const nextReact = prevReact === type ? '' : type;
+                    cur[pid] = nextReact;
                     safeWriteStorage(POST_REACTIONS_KEY, cur);
-                    const nextReact = cur[pid];
+
+                    let dLike = 0, dDislike = 0;
+                    if (prevReact === 'like') dLike -= 1;
+                    if (prevReact === 'dislike') dDislike -= 1;
+                    if (nextReact === 'like') dLike += 1;
+                    if (nextReact === 'dislike') dDislike += 1;
+
+                    const allCached = safeReadStorage(POSTS_STORAGE_KEY, posts);
+                    const updatedCached = (Array.isArray(allCached) ? allCached : posts).map(item => {
+                        if (String(item.id) !== String(pid)) return item;
+                        return {
+                            ...item,
+                            likes: Math.max(0, Number(item.likes || 0) + dLike),
+                            dislikes: Math.max(0, Number(item.dislikes || 0) + dDislike)
+                        };
+                    });
+                    safeWriteStorage(POSTS_STORAGE_KEY, updatedCached);
+                    const latestPost = updatedCached.find(item => String(item.id) === String(pid)) || postObj;
+
                     const likeBtn = card.querySelector('.post-like-btn');
                     const dislikeBtn = card.querySelector('.post-dislike-btn');
-                    const baseL = Number(post.likes || 0);
-                    const baseD = Number(post.dislikes || 0);
                     if (likeBtn) {
                         likeBtn.classList.toggle('active', nextReact === 'like');
-                        likeBtn.innerHTML = `<i class="ri-thumb-up-${nextReact === 'like' ? 'fill' : 'line'}"></i><span>${baseL + (nextReact === 'like' ? 1 : 0)}</span>`;
+                        likeBtn.innerHTML = `<i class="ri-thumb-up-${nextReact === 'like' ? 'fill' : 'line'}"></i><span>${Math.max(0, Number(latestPost.likes || 0))}</span>`;
                     }
                     if (dislikeBtn) {
                         dislikeBtn.classList.toggle('active', nextReact === 'dislike');
-                        dislikeBtn.innerHTML = `<i class="ri-thumb-down-${nextReact === 'dislike' ? 'fill' : 'line'}"></i><span>${baseD + (nextReact === 'dislike' ? 1 : 0)}</span>`;
+                        dislikeBtn.innerHTML = `<i class="ri-thumb-down-${nextReact === 'dislike' ? 'fill' : 'line'}"></i><span>${Math.max(0, Number(latestPost.dislikes || 0))}</span>`;
+                    }
+                    if (dLike !== 0 || dDislike !== 0) {
+                        await syncPostReactionToFirestore(pid, dLike, dDislike);
                     }
                 };
                 card.querySelector('.post-like-btn')?.addEventListener('click', () => toggleReact('like'));
                 card.querySelector('.post-dislike-btn')?.addEventListener('click', () => toggleReact('dislike'));
                 card.querySelector('.post-share-btn')?.addEventListener('click', async () => {
-                    try { if (navigator.share) await navigator.share({ title: siteSettings.brandName, url: window.location.href }); else if (navigator.clipboard) await navigator.clipboard.writeText(window.location.href); showToast("Post link copied"); } catch (_) {}
+                    const shareUrl = buildPostShareUrl(pid);
+                    const shareTitle = `${postObj.title || siteSettings.brandName || 'Eco Wisp'}`;
+                    const shareText = (postObj.excerpt || postObj.text || postObj.content || '').toString().slice(0, 140);
+                    try {
+                        if (navigator.share) { await navigator.share({ title: shareTitle, text: shareText, url: shareUrl }); showToast("Post link shared"); return; }
+                    } catch (err) { if (err && err.name === 'AbortError') return; }
+                    try {
+                        if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(shareUrl); showToast("Post link copied"); return; }
+                    } catch (_) {}
+                    const tempInput = document.createElement('input');
+                    tempInput.value = shareUrl;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    showToast("Post link copied");
                 });
                 card.querySelector('.post-tagged-pill')?.addEventListener('click', (e) => {
                     const tid = String(e.currentTarget.dataset.taggedId || '').trim();
@@ -1688,9 +1790,21 @@ ${itemsSummary}
             try {
                 const snap = await getDocs(collection(db, "posts"));
                 if (!snap.empty) {
-                    const cloudPosts = []; snap.forEach(d => cloudPosts.push({ id: d.id, ...d.data() }));
+                    const localPosts = safeReadStorage(POSTS_STORAGE_KEY, []);
+                    const cloudPosts = [];
+                    snap.forEach(d => {
+                        const cp = { id: d.id, ...d.data() };
+                        const lp = Array.isArray(localPosts) ? localPosts.find(x => String(x.id) === String(cp.id)) : null;
+                        cloudPosts.push({
+                            ...cp,
+                            likes: Math.max(Number(cp.likes || 0), Number(lp?.likes || 0)),
+                            dislikes: Math.max(Number(cp.dislikes || 0), Number(lp?.dislikes || 0))
+                        });
+                    });
                     cloudPosts.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-                    safeWriteStorage(POSTS_STORAGE_KEY, cloudPosts); renderStorePosts();
+                    safeWriteStorage(POSTS_STORAGE_KEY, cloudPosts);
+                    renderStorePosts();
+                    scrollToSharedPostIfAny();
                 }
             } catch (_) {}
         }
@@ -1707,7 +1821,7 @@ ${itemsSummary}
             });
         });
 
-        renderStorePosts(); hydratePostsFromFirestore(); renderTokenAndHistoryUI(); syncHistoryStatusesFromFirestore(); openSharedProductFromUrl(); hydrateFromFirestoreIfAvailable();
+        renderStorePosts(); scrollToSharedPostIfAny(); hydratePostsFromFirestore(); renderTokenAndHistoryUI(); syncHistoryStatusesFromFirestore(); openSharedProductFromUrl(); hydrateFromFirestoreIfAvailable();
     </script>
 </body>
 </html>
