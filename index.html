@@ -878,10 +878,6 @@
                     <i class="ri-logout-box-r-line"></i>
                     <span>লগআউট করুন</span>
                 </button>
-                <button type="button" class="btn btn-danger btn-sm" id="resetAllBtn">
-                    <i class="ri-refresh-line"></i>
-                    <span>ডিফল্ট রিসেট করুন</span>
-                </button>
             </div>
         </aside>
 
@@ -1772,6 +1768,8 @@
             const safeId = String(productId ?? '').trim();
             try {
                 const urlObj = new URL(SHOP_FILE_NAME, window.location.href);
+                urlObj.search = '';
+                urlObj.hash = '';
                 urlObj.searchParams.set('product', safeId);
                 return urlObj.toString();
             } catch (_) {
@@ -1837,6 +1835,13 @@
 
         function syncProductsAndStockStorage(notifySuccess = false) {
             writeStorage(STORAGE_KEYS.products, products);
+            try {
+                if (products.length === 0) {
+                    localStorage.setItem('aurelia_pro_cleared_catalog', '1');
+                } else {
+                    localStorage.removeItem('aurelia_pro_cleared_catalog');
+                }
+            } catch (_) {}
             const stockMap = {};
             products.forEach(p => {
                 stockMap[p.id] = Math.max(0, Number(p.stock ?? 0));
@@ -1986,7 +1991,7 @@
 
         function loadProductsOnly() {
             const savedProducts = readStorage(STORAGE_KEYS.products, null);
-            const rawProducts = Array.isArray(savedProducts) && savedProducts.length
+            const rawProducts = Array.isArray(savedProducts)
                 ? savedProducts
                 : DEFAULT_PRODUCTS.map(p => ({ ...p }));
 
@@ -2682,7 +2687,7 @@
                 if (updatedProd) await copyProductShareLink(updatedProd);
             } else {
                 const newProduct = {
-                    id: Date.now(),
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                     title,
                     category,
                     categoryName,
@@ -2910,26 +2915,6 @@
             renderPostsTable();
             updateStats();
             resetPostForm();
-        });
-
-        document.getElementById('resetAllBtn').addEventListener('click', () => {
-            banners = [...DEFAULT_BANNERS];
-            products = DEFAULT_PRODUCTS.map(p => ({ ...p }));
-            settings = { ...DEFAULT_SETTINGS, buttons: { ...DEFAULT_SETTINGS.buttons } };
-            posts = DEFAULT_POSTS.map(p => ({ ...p }));
-            writeStorage(STORAGE_KEYS.posts, posts);
-            writeStorage(STORAGE_KEYS.banners, banners);
-            syncProductsAndStockStorage(false);
-            writeStorage(STORAGE_KEYS.settings, settings);
-            syncCatalogToFirestore(true);
-            renderBanners();
-            renderProductsTable();
-            refreshCategoryUI();
-            populateTextForm();
-            resetBannerForm();
-            resetProductForm();
-            updateStats();
-            showToast("ডিফল্ট ডেটা রিসেট হয়েছে");
         });
 
         window.addEventListener('storage', (e) => {
