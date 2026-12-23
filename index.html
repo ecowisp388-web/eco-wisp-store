@@ -230,14 +230,14 @@
             </div>
             <p class="auth-sub">অ্যাডমিন প্যানেলে প্রবেশ করতে আপনার অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিন।</p>
             <div class="auth-error" id="adminAuthError">ভুল ইমেইল বা পাসওয়ার্ড দিয়েছেন। আবার চেষ্টা করুন।</div>
-            <form id="adminLoginForm">
+            <form id="adminLoginForm" autocomplete="off">
                 <div class="field">
                     <label for="adminLoginEmail">অ্যাডমিন ইমেইল</label>
-                    <input type="email" id="adminLoginEmail" required autocomplete="username" placeholder="admin@example.com">
+                    <input type="email" id="adminLoginEmail" required autocomplete="off" placeholder="admin@example.com">
                 </div>
                 <div class="field">
                     <label for="adminLoginPassword">পাসওয়ার্ড</label>
-                    <input type="password" id="adminLoginPassword" required autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড লিখুন">
+                    <input type="password" id="adminLoginPassword" required autocomplete="new-password" placeholder="আপনার পাসওয়ার্ড লিখুন">
                 </div>
                 <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">
                     <i class="ri-login-box-line"></i> অ্যাডমিন প্যানেলে ঢুকুন
@@ -249,7 +249,7 @@
     <input type="file" id="cloudinaryHiddenFileInput" accept="image/*" style="display:none;">
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-    <div class="admin-shell">
+    <div class="admin-shell" id="adminShell" style="display:none;">
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-head">
                 <div class="brand">
@@ -525,7 +525,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -542,19 +542,26 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        // Always require fresh login on page open/refresh (no persistent session leak)
+        setPersistence(auth, inMemoryPersistence).catch(() => {});
+
         const authGateEl = document.getElementById("adminAuthGate");
+        const adminShellEl = document.getElementById("adminShell");
         const authErrorEl = document.getElementById("adminAuthError");
         const loginFormEl = document.getElementById("adminLoginForm");
 
         function unlockAdminUI() {
             authGateEl.classList.add("hidden");
+            if (adminShellEl) adminShellEl.style.display = "flex";
             authErrorEl.classList.remove("show");
         }
         function lockAdminUI() {
             authGateEl.classList.remove("hidden");
+            if (adminShellEl) adminShellEl.style.display = "none";
+            if (loginFormEl) loginFormEl.reset();
         }
 
-        // FIXED: Strict Firebase Auth + admins/{uid} verification (no sessionStorage bypass)
+        // Strict Firebase Auth + admins/{uid} verification
         onAuthStateChanged(auth, async (user) => {
             if (!user) {
                 lockAdminUI();
@@ -610,7 +617,6 @@
             uploadEndpoint: "https://api.cloudinary.com/v1_1/hsm7lsp1/image/upload"
         };
 
-        // FIXED: Do not store huge base64 data URLs into Firestore; require Cloudinary URL
         async function uploadImageToCloudinary(file, statusEl = null) {
             if (!file) throw new Error("ফাইল পাওয়া যায়নি");
             if (statusEl) {
@@ -637,7 +643,6 @@
             throw new Error(data?.error?.message || "Cloudinary আপলোড ব্যর্থ হয়েছে");
         }
 
-        // FIXED: Unified post storage key matching index_2.html
         const STORAGE_KEYS = {
             products: 'aurelia_pro_products',
             stock: 'aurelia_pro_stock',
@@ -735,7 +740,6 @@
             syncCatalogToFirestore(notifySuccess);
         }
 
-        // FIXED: Clears stale local cache when Firestore orders collection is empty
         async function fetchOrdersFromFirestore() {
             try {
                 const snap = await getDocs(collection(db, "orders"));
@@ -1114,90 +1118,127 @@
             document.getElementById('txtFeat3').value = settings.features?.[2] || ''; document.getElementById('txtFeat4').value = settings.features?.[3] || '';
             document.getElementById('txtWhatsappUrl').value = settings.whatsappUrl || ''; document.getElementById('txtPhone').value = settings.phone || '';
             document.getElementById('txtEmail').value = settings.email || ''; document.getElementById('txtFooterDesc').value = settings.footerDesc || '';
-            document.getElementById('txtCopyright').value = String(settings.copyright || '').replace(/&copy;/gi, '©');
+            document.getElementById('txtCopyright').value = settings.copyright || '';
         }
         document.getElementById('siteTextsForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            const popularRaw = document.getElementById('txtPopularSearches').value.split(',').map(t => t.trim()).filter(Boolean);
             settings = {
+                ...settings,
                 brandName: document.getElementById('txtBrandName').value.trim() || 'AURELIA',
                 logoUrl: sanitizeUrl(document.getElementById('txtLogoUrl').value.trim(), ''),
                 pageTitle: document.getElementById('txtPageTitle').value.trim() || 'AURELIA | প্রিমিয়াম স্টোর',
-                searchPlaceholder: document.getElementById('txtSearchPlaceholder').value.trim() || 'পণ্য খুঁজুন...',
+                searchPlaceholder: document.getElementById('txtSearchPlaceholder').value.trim() || 'AURELIA-তে আপনার পছন্দের পণ্য খুঁজুন...',
                 shippingCharge: Math.max(0, Number(document.getElementById('txtShippingCharge').value || 0)),
-                popularSearches: popularRaw.length ? popularRaw : DEFAULT_SETTINGS.popularSearches,
-                features: [document.getElementById('txtFeat1').value.trim() || DEFAULT_SETTINGS.features[0], document.getElementById('txtFeat2').value.trim() || DEFAULT_SETTINGS.features[1], document.getElementById('txtFeat3').value.trim() || DEFAULT_SETTINGS.features[2], document.getElementById('txtFeat4').value.trim() || DEFAULT_SETTINGS.features[3]],
+                popularSearches: document.getElementById('txtPopularSearches').value.split(',').map(s => s.trim()).filter(Boolean),
+                features: [document.getElementById('txtFeat1').value.trim() || 'দ্রুত হোম ডেলিভারি', document.getElementById('txtFeat2').value.trim() || '১০০% অরিজিনাল', document.getElementById('txtFeat3').value.trim() || 'ক্যাশ ও ডিজিটাল পে', document.getElementById('txtFeat4').value.trim() || '৭ দিনের রিটার্ন'],
                 buttons: {
-                    searchGo: document.getElementById('btnTxtSearchGo').value.trim() || DEFAULT_SETTINGS.buttons.searchGo,
-                    buyNow: document.getElementById('btnTxtBuyNow').value.trim() || DEFAULT_SETTINGS.buttons.buyNow,
-                    outOfStock: document.getElementById('btnTxtOutOfStock').value.trim() || DEFAULT_SETTINGS.buttons.outOfStock,
-                    addToBag: document.getElementById('btnTxtAddToBag').value.trim() || DEFAULT_SETTINGS.buttons.addToBag,
-                    frontSide: document.getElementById('btnTxtFrontSide').value.trim() || DEFAULT_SETTINGS.buttons.frontSide,
-                    backSide: document.getElementById('btnTxtBackSide').value.trim() || DEFAULT_SETTINGS.buttons.backSide,
-                    checkout: document.getElementById('btnTxtCheckout').value.trim() || DEFAULT_SETTINGS.buttons.checkout,
-                    confirmOrder: document.getElementById('btnTxtConfirmOrder').value.trim() || DEFAULT_SETTINGS.buttons.confirmOrder,
-                    doneBtn: settings.buttons?.doneBtn || DEFAULT_SETTINGS.buttons.doneBtn,
-                    whatsappBtn: document.getElementById('btnTxtWhatsapp').value.trim() || DEFAULT_SETTINGS.buttons.whatsappBtn
+                    searchGo: document.getElementById('btnTxtSearchGo').value.trim() || 'খুঁজুন', buyNow: document.getElementById('btnTxtBuyNow').value.trim() || 'কিনুন',
+                    outOfStock: document.getElementById('btnTxtOutOfStock').value.trim() || 'স্টক নেই', addToBag: document.getElementById('btnTxtAddToBag').value.trim() || 'ব্যাগে যোগ করুন',
+                    frontSide: document.getElementById('btnTxtFrontSide').value.trim() || 'ফ্রন্ট সাইড', backSide: document.getElementById('btnTxtBackSide').value.trim() || 'ব্যাক সাইড',
+                    checkout: document.getElementById('btnTxtCheckout').value.trim() || 'চেকআউট সম্পন্ন করুন →', confirmOrder: document.getElementById('btnTxtConfirmOrder').value.trim() || 'অর্ডার কনফার্ম করুন',
+                    doneBtn: 'ঠিক আছে', whatsappBtn: document.getElementById('btnTxtWhatsapp').value.trim() || 'WhatsApp-এ মেসেজ দিন'
                 },
-                footerDesc: document.getElementById('txtFooterDesc').value.trim(),
                 whatsappUrl: sanitizeUrl(document.getElementById('txtWhatsappUrl').value.trim(), ''),
-                phone: document.getElementById('txtPhone').value.trim(),
-                email: document.getElementById('txtEmail').value.trim(),
-                copyright: document.getElementById('txtCopyright').value.trim()
+                phone: document.getElementById('txtPhone').value.trim(), email: document.getElementById('txtEmail').value.trim(),
+                footerDesc: document.getElementById('txtFooterDesc').value.trim(), copyright: document.getElementById('txtCopyright').value.trim()
             };
-            writeStorage(STORAGE_KEYS.settings, settings); syncCatalogToFirestore(true);
+            writeStorage(STORAGE_KEYS.settings, settings); syncCatalogToFirestore(true); showToast("সব লোগো, বাটন ও লেখা সেভ হয়েছে");
         });
 
         function resetPostForm() {
-            document.getElementById('editPostId').value = ''; document.getElementById('postForm').reset();
-            document.getElementById('postStatus').value = 'published'; document.getElementById('postPreviewThumb').src = DEFAULT_POSTS[0].image;
-            document.getElementById('postUploadStatus').textContent = ''; document.getElementById('postFormHeading').textContent = 'নতুন পোস্ট লিখুন';
+            document.getElementById('editPostId').value = '';
+            document.getElementById('postForm').reset();
+            document.getElementById('postPreviewThumb').src = '';
+            document.getElementById('postUploadStatus').textContent = '';
+            document.getElementById('postFormHeading').textContent = 'নতুন পোস্ট লিখুন';
             document.getElementById('cancelPostEditBtn').style.display = 'none';
         }
         function editPost(id) {
             const p = posts.find(item => String(item.id) === String(id)); if (!p) return;
-            document.getElementById('editPostId').value = p.id; document.getElementById('postTitle').value = p.title || '';
-            document.getElementById('postCategory').value = p.category || ''; document.getElementById('postStatus').value = p.status || 'published';
-            document.getElementById('postImageUrl').value = p.image || ''; document.getElementById('postPreviewThumb').src = sanitizeUrl(p.image, DEFAULT_POSTS[0].image);
-            document.getElementById('postUploadStatus').textContent = ''; document.getElementById('postExcerpt').value = p.excerpt || '';
-            document.getElementById('postContent').value = p.content || ''; document.getElementById('postFormHeading').textContent = 'পোস্ট এডিট করুন';
-            document.getElementById('cancelPostEditBtn').style.display = 'inline-flex'; window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.getElementById('editPostId').value = p.id;
+            document.getElementById('postTitle').value = p.title || '';
+            document.getElementById('postCategory').value = p.category || '';
+            document.getElementById('postStatus').value = p.status || 'published';
+            document.getElementById('postImageUrl').value = p.image || '';
+            document.getElementById('postPreviewThumb').src = sanitizeUrl(p.image || '', '');
+            document.getElementById('postExcerpt').value = p.excerpt || '';
+            document.getElementById('postContent').value = p.content || '';
+            document.getElementById('postUploadStatus').textContent = '';
+            document.getElementById('postFormHeading').textContent = 'পোস্ট এডিট করুন';
+            document.getElementById('cancelPostEditBtn').style.display = 'inline-flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         async function deletePost(id) {
-            posts = posts.filter(item => String(item.id) !== String(id)); writeStorage(STORAGE_KEYS.posts, posts);
+            posts = posts.filter(item => String(item.id) !== String(id));
+            writeStorage(STORAGE_KEYS.posts, posts);
             try { await deleteDoc(doc(db, "posts", String(id))); } catch (_) {}
-            syncCatalogToFirestore(true); renderPostsTable(); updateStats(); showToast("পোস্ট মুছে ফেলা হয়েছে");
+            syncCatalogToFirestore(true);
+            renderPostsTable(); updateStats();
+            showToast("পোস্ট মুছে ফেলা হয়েছে");
         }
         function renderPostsTable() {
-            const tbody = document.getElementById('postsTableBody'); if (!tbody) return; tbody.innerHTML = '';
-            if (!posts.length) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">কোনো পোস্ট নেই</td></tr>`; return; }
+            const tbody = document.getElementById('postsTableBody'); if (!tbody) return;
+            tbody.innerHTML = '';
+            if (!posts.length) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">এখনও কোনো পোস্ট তৈরি করা হয়নি।</td></tr>`;
+                return;
+            }
             posts.forEach(p => {
-                const thumb = sanitizeUrl(p.image, DEFAULT_POSTS[0].image), isPub = (p.status || 'published') === 'published';
+                const thumb = sanitizeUrl(p.image || '', DEFAULT_BANNERS[0].image);
+                const isPub = (p.status || 'published') === 'published';
                 const tr = document.createElement('tr');
-                tr.innerHTML = `<td><img src="${escapeHtml(thumb)}" alt="${escapeHtml(p.title)}" class="prod-thumb"></td><td><strong>${escapeHtml(p.title)}</strong><div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(p.excerpt || String(p.content || '').slice(0, 90))}</div></td><td><span class="pill">${escapeHtml(p.category || 'সাধারণ')}</span></td><td><span class="pill ${isPub ? 'pill-ok' : 'pill-low'}">${isPub ? 'Published' : 'Draft'}</span></td><td><div class="action-btns"><button type="button" class="btn btn-secondary btn-sm edit-post-btn"><i class="ri-edit-line"></i> এডিট</button><button type="button" class="btn btn-danger btn-sm del-post-btn"><i class="ri-delete-bin-line"></i> ডিলিট</button></div></td>`;
+                tr.innerHTML = `
+                    <td><img src="${escapeHtml(thumb)}" alt="${escapeHtml(p.title)}" class="prod-thumb"></td>
+                    <td><strong>${escapeHtml(p.title)}</strong><div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${escapeHtml((p.excerpt || p.content || '').slice(0, 80))}</div></td>
+                    <td><span class="pill">${escapeHtml(p.category || 'সাধারণ')}</span></td>
+                    <td><span class="pill ${isPub ? 'pill-ok' : 'pill-low'}">${isPub ? 'Published' : 'Draft'}</span></td>
+                    <td><div class="action-btns"><button type="button" class="btn btn-secondary btn-sm edit-post-btn"><i class="ri-edit-line"></i> এডিট</button><button type="button" class="btn btn-danger btn-sm del-post-btn"><i class="ri-delete-bin-line"></i> ডিলিট</button></div></td>
+                `;
                 tr.querySelector('.edit-post-btn').addEventListener('click', () => editPost(p.id));
                 tr.querySelector('.del-post-btn').addEventListener('click', () => deletePost(p.id));
                 tbody.appendChild(tr);
             });
         }
-        document.getElementById('postImageUrl').addEventListener('input', (e) => { const url = sanitizeUrl(e.target.value.trim(), ''); if (url) document.getElementById('postPreviewThumb').src = url; });
-        document.getElementById('cancelPostEditBtn').addEventListener('click', resetPostForm);
-        document.getElementById('postForm').addEventListener('submit', async (e) => {
+        document.getElementById('postImageUrl')?.addEventListener('input', (e) => {
+            const url = sanitizeUrl(e.target.value.trim(), '');
+            if (url) document.getElementById('postPreviewThumb').src = url;
+        });
+        document.getElementById('cancelPostEditBtn')?.addEventListener('click', resetPostForm);
+        document.getElementById('postForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const editId = document.getElementById('editPostId').value, title = document.getElementById('postTitle').value.trim(), category = document.getElementById('postCategory').value.trim() || 'সাধারণ', status = document.getElementById('postStatus').value || 'published', image = sanitizeUrl(document.getElementById('postImageUrl').value.trim(), DEFAULT_POSTS[0].image), excerpt = document.getElementById('postExcerpt').value.trim(), content = document.getElementById('postContent').value.trim();
-            if (!title || !content) { showToast("শিরোনাম ও বিস্তারিত লেখা দিন", true); return; }
-            let postRecord;
-            if (editId) posts = posts.map(p => String(p.id) === String(editId) ? (postRecord = { ...p, title, category, status, image, excerpt, content, updatedAt: new Date().toISOString() }) : p);
-            else { postRecord = { id: Date.now(), title, category, status, image, excerpt, content, createdAt: new Date().toISOString() }; posts.unshift(postRecord); }
+            const editId = document.getElementById('editPostId').value;
+            const title = document.getElementById('postTitle').value.trim();
+            const category = document.getElementById('postCategory').value.trim() || 'আপডেট';
+            const status = document.getElementById('postStatus').value || 'published';
+            const image = sanitizeUrl(document.getElementById('postImageUrl').value.trim(), '');
+            const excerpt = document.getElementById('postExcerpt').value.trim();
+            const content = document.getElementById('postContent').value.trim();
+            if (!title || !content) { showToast("শিরোনাম ও বিস্তারিত লেখা আবশ্যক", true); return; }
+            const postObj = {
+                id: editId ? String(editId) : String(Date.now()),
+                title, category, status, image,
+                excerpt: excerpt || content.slice(0, 120),
+                content,
+                text: content,
+                createdAt: editId ? (posts.find(x => String(x.id) === String(editId))?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+            if (editId) {
+                posts = posts.map(item => String(item.id) === String(editId) ? { ...item, ...postObj } : item);
+            } else {
+                posts.unshift(postObj);
+            }
             writeStorage(STORAGE_KEYS.posts, posts);
-            if (postRecord) { try { await setDoc(doc(db, "posts", String(postRecord.id)), postRecord, { merge: true }); } catch (_) {} }
-            syncCatalogToFirestore(true); renderPostsTable(); updateStats(); resetPostForm();
+            try { await setDoc(doc(db, "posts", String(postObj.id)), postObj, { merge: true }); } catch (_) {}
+            syncCatalogToFirestore(true);
+            renderPostsTable(); updateStats(); resetPostForm();
+            showToast(editId ? "পোস্ট আপডেট হয়েছে" : "নতুন পোস্ট প্রকাশিত হয়েছে");
         });
 
         window.addEventListener('storage', (e) => {
             if (e.key === STORAGE_KEYS.orders) { loadOrdersOnly(); renderOrdersList(); updateStats(); }
             if (e.key === STORAGE_KEYS.products || e.key === STORAGE_KEYS.stock) { loadProductsOnly(); renderProductsTable(); refreshCategoryUI(); updateStats(); }
-            if (e.key === STORAGE_KEYS.posts) { const saved = readStorage(STORAGE_KEYS.posts, []); posts = Array.isArray(saved) ? saved : []; renderPostsTable(); updateStats(); }
+            if (e.key === STORAGE_KEYS.posts) { const sp = readStorage(STORAGE_KEYS.posts, []); if (Array.isArray(sp)) { posts = sp; renderPostsTable(); updateStats(); } }
         });
 
         document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
@@ -1206,10 +1247,7 @@
         document.getElementById('sidebarCloseBtn').addEventListener('click', closeSidebar);
         document.getElementById('sidebarBackdrop').addEventListener('click', closeSidebar);
 
-        syncStorefrontLinks(); loadAllData(); renderOrdersList(); renderBanners(); renderProductsTable(); renderPostsTable(); refreshCategoryUI(); populateTextForm(); renderDraftSlides();
-        document.getElementById('bannerPreviewThumb').src = sanitizeUrl(banners[0]?.image, DEFAULT_BANNERS[0].image);
-        document.getElementById('postPreviewThumb').src = sanitizeUrl(posts[0]?.image, DEFAULT_POSTS[0].image);
-        updateStats();
+        syncStorefrontLinks(); loadAllData(); renderOrdersList(); renderBanners(); renderProductsTable(); renderPostsTable(); refreshCategoryUI(); populateTextForm(); resetBannerForm(); resetProductForm(); resetPostForm(); updateStats();
     </script>
 </body>
 </html>
