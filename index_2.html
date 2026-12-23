@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <title>Eco Wisp | প্রিমিয়াম স্টোর</title>
     <meta property="og:title" content="Eco Wisp | প্রিমিয়াম স্টোর">
@@ -34,17 +34,24 @@
             --radius-md: 16px;
             --radius-lg: 24px;
             --container-width: 1380px;
+            --header-height: 74px;
+            --bottom-nav-height: 48px;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
-        html { scroll-behavior: smooth; overscroll-behavior-y: auto; -webkit-overflow-scrolling: touch; }
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: calc(var(--header-height) + 16px);
+            overscroll-behavior-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
         body {
             font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
             background-color: var(--bg-body);
             color: var(--text-main);
             line-height: 1.55;
             overflow-x: hidden;
-            padding-bottom: 62px;
+            padding-bottom: calc(var(--bottom-nav-height) + 24px + env(safe-area-inset-bottom, 0px));
         }
         body.search-page-open { overflow: hidden; }
         a { text-decoration: none; color: inherit; }
@@ -66,7 +73,7 @@
             position: sticky; top: 0; z-index: 1000;
             border-bottom: 1px solid var(--border-color); box-shadow: var(--shadow-sm);
         }
-        .nav-wrapper { display: flex; align-items: center; justify-content: space-between; height: 74px; gap: 12px; position: relative; }
+        .nav-wrapper { display: flex; align-items: center; justify-content: space-between; height: var(--header-height); gap: 12px; position: relative; }
         .logo { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
         .logo i { color: var(--accent); font-size: 1.9rem; }
         .logo-custom-img { height: 36px; width: auto; max-width: 140px; object-fit: contain; border-radius: 6px; }
@@ -139,7 +146,7 @@
         .feature-pill span { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* Filter & Price Toolbar */
-        .catalog-controls { background: var(--bg-card); padding: 14px 20px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; box-shadow: var(--shadow-sm); scroll-margin-top: 90px; }
+        .catalog-controls { background: var(--bg-card); padding: 14px 20px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; box-shadow: var(--shadow-sm); scroll-margin-top: calc(var(--header-height) + 16px); }
         .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
         .filter-btn { padding: 8px 16px; border-radius: 50px; font-weight: 600; font-size: 0.88rem; background: var(--bg-muted); transition: background-color 0.2s ease, color 0.2s ease; -webkit-tap-highlight-color: transparent; }
         .filter-btn:hover, .filter-btn.active { background: var(--accent); color: #ffffff; }
@@ -156,7 +163,8 @@
             overflow: hidden; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.32s ease, outline-color 0.25s ease;
             display: flex; flex-direction: column; position: relative; box-shadow: var(--shadow-sm);
             outline: 1.5px solid transparent; outline-offset: 6px; opacity: 0; transform: translateY(10px);
-            animation: cardReveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; scroll-margin-top: 110px;
+            animation: cardReveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            scroll-margin-top: calc(var(--header-height) + 32px);
         }
         .product-card.shared-highlight { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 5px; box-shadow: 0 14px 32px rgba(225, 29, 72, 0.18); }
         @keyframes cardReveal { to { opacity: 1; transform: translateY(0); } }
@@ -194,7 +202,7 @@
         /* Drawers */
         .drawer-backdrop { position: fixed; inset: 0; background: rgba(6, 9, 19, 0.65); z-index: 2000; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s ease; }
         .drawer-backdrop.open { opacity: 1; visibility: visible; }
-        .side-drawer { position: fixed; top: 0; right: -440px; width: 100%; max-width: 420px; height: 100vh; background: var(--bg-card); z-index: 2001; display: flex; flex-direction: column; box-shadow: -12px 0 32px rgba(0,0,0,0.2); transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+        .side-drawer { position: fixed; top: 0; right: -440px; width: 100%; max-width: 420px; height: 100vh; height: 100dvh; background: var(--bg-card); z-index: 2001; display: flex; flex-direction: column; box-shadow: -12px 0 32px rgba(0,0,0,0.2); transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
         .side-drawer.open { right: 0; }
         .drawer-header { padding: 18px 22px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
         .drawer-items { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; overscroll-behavior-y: contain; }
@@ -207,7 +215,7 @@
         .qty-controls { display: flex; align-items: center; gap: 10px; }
         .qty-btn { width: 26px; height: 26px; border-radius: 7px; background: var(--bg-muted); font-weight: 700; display: flex; align-items: center; justify-content: center; }
         .qty-btn:hover { background: var(--accent); color: #ffffff; }
-        .drawer-footer { padding: 18px 22px; border-top: 1px solid var(--border-color); background: var(--bg-muted); }
+        .drawer-footer { padding: 18px 22px calc(18px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border-color); background: var(--bg-muted); }
         .summary-line { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px; color: var(--text-muted); }
         .subtotal-row { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; margin: 10px 0 14px; padding-top: 10px; border-top: 1px dashed var(--border-color); }
         .checkout-btn { width: 100%; background: var(--accent); color: #ffffff; padding: 13px; border-radius: 11px; font-size: 0.98rem; font-weight: 700; }
@@ -240,11 +248,24 @@
         .form-group input, .form-group select { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border-color); border-radius: 10px; background: var(--bg-muted); color: var(--text-main); font-size: 0.94rem; }
 
         .toast {
-            position: fixed; bottom: 56px; right: 20px; background: #0f172a; color: #ffffff;
-            padding: 13px 20px; border-radius: 12px; font-weight: 600; font-size: 0.9rem;
-            display: flex; align-items: center; gap: 10px; z-index: 3000;
-            transform: translateY(120px); opacity: 0; transition: transform 0.25s ease, opacity 0.25s ease;
+            position: fixed;
+            bottom: calc(var(--bottom-nav-height) + 14px + env(safe-area-inset-bottom, 0px));
+            right: 20px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 3000;
+            transform: translateY(140px);
+            opacity: 0;
+            transition: transform 0.25s ease, opacity 0.25s ease;
             border-left: 4px solid var(--success);
+            pointer-events: none;
         }
         .toast.show { transform: translateY(0); opacity: 1; }
 
@@ -266,19 +287,19 @@
         .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 0.9rem; }
         .footer-bottom { border-top: 1px solid #1e293b; padding-top: 18px; text-align: center; font-size: 0.86rem; }
 
-        /* Updated Bottom Navigation: height 0.8cm, slightly rectangular corners */
+        /* Updated Bottom Navigation with safe-area support */
         .bottom-nav {
             position: fixed;
             bottom: 0;
             left: 50%;
             transform: translateX(-50%);
             width: min(520px, 100%);
-            height: 44px;
-            min-height: 44px;
+            height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+            padding-bottom: env(safe-area-inset-bottom, 0px);
             background: rgba(255, 255, 255, 0.98);
             border: 1px solid var(--border-color);
             border-bottom: none;
-            border-radius: 6px 6px 0 0;
+            border-radius: 8px 8px 0 0;
             display: flex;
             align-items: center;
             justify-content: space-around;
@@ -293,14 +314,14 @@
             align-items: center;
             justify-content: center;
             gap: 5px;
-            font-size: 0.72rem;
+            font-size: 0.74rem;
             font-weight: 700;
             color: var(--text-muted);
             position: relative;
             border-radius: 4px;
             transition: color 0.2s ease, background-color 0.2s ease;
         }
-        .bottom-nav-btn i { font-size: 0.96rem; line-height: 1; }
+        .bottom-nav-btn i { font-size: 1rem; line-height: 1; }
         .bottom-nav-btn.active { color: var(--accent); background: rgba(225, 29, 72, 0.06); }
         .bottom-nav-btn.active::after {
             content: '';
@@ -313,11 +334,12 @@
             background: var(--accent);
         }
 
-        .posts-feed-section { margin: 10px 0 36px; }
+        .posts-feed-section { margin: 10px 0 36px; scroll-margin-top: calc(var(--header-height) + 16px); }
         .posts-feed-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
         .posts-feed-header h3 { font-size: 1.08rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
         .posts-feed-list { display: flex; flex-direction: column; gap: 16px; }
-        .post-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow-sm); }
+        .post-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow-sm); scroll-margin-top: calc(var(--header-height) + 24px); }
+        .post-card.shared-highlight { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 4px; }
         .post-author-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
         .post-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--bg-muted); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 800; flex-shrink: 0; }
         .post-author-name { font-weight: 800; font-size: 0.94rem; display: flex; align-items: center; gap: 5px; }
@@ -341,8 +363,9 @@
             .footer-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 600px) {
+            :root { --header-height: 68px; }
             header { backdrop-filter: none; background: rgba(255, 255, 255, 0.99); }
-            .nav-wrapper { height: 68px; gap: 6px; }
+            .nav-wrapper { gap: 6px; }
             .logo { font-size: 1.38rem; }
             .logo-custom-img { height: 30px; max-width: 115px; }
             .nav-actions { gap: 5px; }
@@ -358,14 +381,12 @@
             .checkout-row-2 { grid-template-columns: 1fr; gap: 0; }
             .price-range-wrap { width: 100%; justify-content: space-between; }
             .price-range-wrap input[type="range"] { flex: 1; }
-            /* Mobile bottom-nav: full display width, glued to bottom base */
             .bottom-nav {
                 left: 0;
                 right: 0;
                 bottom: 0;
                 transform: none;
                 width: 100%;
-                height: 44px;
                 border-radius: 0;
                 border-left: none;
                 border-right: none;
@@ -497,7 +518,7 @@
     </nav>
 
     <div class="modal" id="dynamicModal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
-        <div id="modalContent"></div>
+        <div id="modalContent"><h2 id="modalHeading" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">মডাল</h2></div>
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite">
@@ -538,14 +559,15 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        const TOKEN_STORAGE_KEY = "eco_wisp_user_tokens";
+        // Unified storage keys matching admin panel (index.html)
         const HISTORY_STORAGE_KEY = "eco_wisp_order_history_7";
-        const TOKEN_LEDGER_KEY = "eco_wisp_token_ledger";
-        const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80";
+        const POSTS_STORAGE_KEY = "eco_wisp_store_posts";
+        const POST_REACTIONS_KEY = "eco_wisp_post_reactions";
         const ORDERS_STORAGE_KEY = "aurelia_pro_orders";
+        const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80";
         const DEFAULT_WHATSAPP_REDIRECT = "https://wa.me/8801356144216?s=t";
 
-                                async function renderActiveOrdersDrawer() {
+        async function renderActiveOrdersDrawer() {
             const container = document.getElementById('activeOrderItemsContainer');
             const summaryEl = document.getElementById('activeOrderStatusSummary');
             if (!container) return;
@@ -563,7 +585,7 @@
 
             container.innerHTML = activeOrders.map(ord => {
                 const st = getStatusMeta(ord.status);
-                const isCrafting = ord.status === 'InProgress' || ord.status === 'OutForDelivery';
+                const isCrafting = ord.status === 'Confirmed' || ord.status === 'InProgress' || ord.status === 'OutForDelivery';
                 const isDelivery = ord.status === 'OutForDelivery';
                 const itemsHtml = (ord.items || []).map(i => `<li>${escapeHtml(i.title)} × ${Number(i.qty || 1)}</li>`).join('');
                 return `
@@ -602,10 +624,10 @@
             openDrawer('activeOrderDrawer');
             await renderActiveOrdersDrawer();
         });
-        document.getElementById('bnavHistory')?.addEventListener('click', () => {
+        document.getElementById('bnavHistory')?.addEventListener('click', async () => {
             setActiveBottomNav('history');
-            syncHistoryStatusesFromFirestore();
             openDrawer('historyDrawer');
+            await syncHistoryStatusesFromFirestore();
         });
 
         function getOrderHistoryFIFO() {
@@ -629,10 +651,13 @@
                 default: return { label: 'পেন্ডিং', cls: 'st-pending', icon: 'ri-time-line' };
             }
         }
+
+        // FIXED: Removes deleted orders from local history when deleted in Firestore
         async function syncHistoryStatusesFromFirestore() {
             const hist = getOrderHistoryFIFO();
             if (!hist.length) return;
             let changed = false;
+            const synced = [];
             for (const item of hist) {
                 try {
                     const snap = await getDoc(doc(db, "orders", String(item.orderId)));
@@ -643,14 +668,22 @@
                             item.status = cloudStatus;
                             changed = true;
                         }
+                        synced.push(item);
+                    } else {
+                        // Order was deleted from Firestore by admin
+                        changed = true;
                     }
-                } catch (_) {}
+                } catch (_) {
+                    // Network error: keep local copy temporarily
+                    synced.push(item);
+                }
             }
             if (changed) {
-                safeWriteStorage(HISTORY_STORAGE_KEY, hist.slice(0, 7));
+                safeWriteStorage(HISTORY_STORAGE_KEY, synced.slice(0, 7));
                 renderTokenAndHistoryUI();
             }
         }
+
         function renderTokenAndHistoryUI() {
             const hist = getOrderHistoryFIFO();
             const container = document.getElementById('historyItemsContainer');
@@ -677,7 +710,7 @@
                 `;
             }).join('');
         }
-        
+
         const DEFAULT_CATEGORY_LABELS = { electronics: "ইলেকট্রনিক্স", fashion: "ফ্যাশন", accessories: "অ্যাক্সেসরিজ" };
         const BANGLADESH_DIVISIONS = ["ঢাকা", "চট্টগ্রাম", "রাজশাহী", "খুলনা", "সিলেট", "রংপুর", "বরিশাল", "ময়মনসিংহ"];
         const DEFAULT_HERO_BANNERS = [
@@ -772,9 +805,7 @@
             const targetId = String(rawId).trim();
             const matchedProduct = productsData.find(p => String(p.id).trim() === targetId);
             if (!matchedProduct) {
-                if (forceRetry) {
-                    closeAllOverlays(false);
-                }
+                if (forceRetry) closeAllOverlays(false);
                 return;
             }
             hasOpenedSharedLinkProduct = true;
@@ -794,7 +825,7 @@
             }
             filterProductsFast();
             sharedOpenTimer = setTimeout(() => {
-                const escapedId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(matchedProduct.id)) : String(matchedProduct.id).replace(/"/g, '\\"');
+                const escapedId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(matchedProduct.id)) : String(matchedProduct.id).replace(/"/g, '\"');
                 const cardEl = document.querySelector(`.product-card[data-id="${escapedId}"]`);
                 if (cardEl) {
                     cardEl.classList.add('shared-highlight');
@@ -811,6 +842,8 @@
         function safeWriteStorage(key, value) {
             try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
         }
+
+        // FIXED: Firestore is single source of truth; no stale Math.max resurrection
         async function hydrateFromFirestoreIfAvailable() {
             try {
                 const snap = await getDoc(doc(db, "storeConfig", "main"));
@@ -821,27 +854,15 @@
                     if (Array.isArray(data.products)) {
                         safeWriteStorage('aurelia_pro_products', data.products);
                         try {
-                            if (data.products.length === 0) {
-                                localStorage.setItem('aurelia_pro_cleared_catalog', '1');
-                            } else {
-                                localStorage.removeItem('aurelia_pro_cleared_catalog');
-                            }
+                            if (data.products.length === 0) localStorage.setItem('aurelia_pro_cleared_catalog', '1');
+                            else localStorage.removeItem('aurelia_pro_cleared_catalog');
                         } catch (_) {}
                         const stockMap = {};
                         data.products.forEach(p => { stockMap[p.id] = Math.max(0, Number(p.stock ?? 0)); });
                         safeWriteStorage('aurelia_pro_stock', stockMap);
                     }
                     if (Array.isArray(data.posts)) {
-                        const localPosts = safeReadStorage('eco_wisp_store_posts', []);
-                        const mergedPosts = data.posts.map(cp => {
-                            const lp = Array.isArray(localPosts) ? localPosts.find(x => String(x.id) === String(cp.id)) : null;
-                            return {
-                                ...cp,
-                                likes: Math.max(Number(cp.likes || 0), Number(lp?.likes || 0)),
-                                dislikes: Math.max(Number(cp.dislikes || 0), Number(lp?.dislikes || 0))
-                            };
-                        });
-                        safeWriteStorage('eco_wisp_store_posts', mergedPosts);
+                        safeWriteStorage(POSTS_STORAGE_KEY, data.posts);
                         renderStorePosts();
                     }
                     loadAdminManagedConfig();
@@ -857,17 +878,17 @@
                 }
             } catch (_) {}
         }
+
         async function saveOrderToAdminStore(orderObj) {
             const existingOrders = safeReadStorage(ORDERS_STORAGE_KEY, []);
             const list = Array.isArray(existingOrders) ? existingOrders : [];
             list.unshift(orderObj);
             safeWriteStorage(ORDERS_STORAGE_KEY, list);
-            try {
-                await setDoc(doc(db, "orders", String(orderObj.orderId)), orderObj);
-            } catch (_) {}
+            await setDoc(doc(db, "orders", String(orderObj.orderId)), orderObj);
         }
+
         function buildCategorySlug(label) {
-            const cleaned = String(label || '').toLowerCase().trim().replace(/[^a-z0-9\u0980-\u09ff]+/g, '-').replace(/^-+|-+$/g, '');
+            const cleaned = String(label || '').toLowerCase().trim().replace(/[^a-z0-9ঀ-৿]+/g, '-').replace(/^-+|-+$/g, '');
             return cleaned || 'general';
         }
         function resolveCategoryLabel(product) {
@@ -1176,7 +1197,7 @@
             const product = productsData.find(p => p.id === productId); if (!product) return;
             const isOutOfStock = Number(product.stock ?? 10) <= 0;
             const buyLabel = isOutOfStock ? getBtnText('outOfStock') : getBtnText('buyNow');
-            const escapedPid = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(productId)) : String(productId).replace(/"/g, '\\"');
+            const escapedPid = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(productId)) : String(productId).replace(/"/g, '\"');
             document.querySelectorAll(`.product-card[data-id="${escapedPid}"]`).forEach(card => {
                 const metaTop = card.querySelector('.product-meta-top');
                 const buyBtn = card.querySelector('.add-cart-btn');
@@ -1462,7 +1483,9 @@
             const subtotal = cart.reduce((sum, item) => sum + (Number(item.price) * Math.max(1, Number(item.qty || 1))), 0);
             const shipping = subtotal === 0 ? 0 : Number(siteSettings.shippingCharge ?? 80);
             const totalAmount = subtotal + shipping;
+            const halfAmount = Math.ceil(totalAmount / 2);
             const totalText = `৳ ${totalAmount.toLocaleString('bn-BD')}`;
+            const halfText = `৳ ${halfAmount.toLocaleString('bn-BD')}`;
             const divisionOptions = BANGLADESH_DIVISIONS.map(div => `<option value="${escapeHtml(div)}">${escapeHtml(div)}</option>`).join('');
             document.getElementById('modalContent').innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
@@ -1471,7 +1494,7 @@
                 </div>
                 <form id="checkoutForm">
                     <div class="form-group"><label for="custName">নাম *</label><input type="text" id="custName" required placeholder="আপনার নাম"></div>
-                    <div class="form-group"><label for="custPhone">মোবাইল নম্বর *</label><input type="tel" id="custPhone" required pattern="[0-9০-৯+\\-\\s]{10,15}" title="সঠিক মোবাইল নম্বর দিন (কমপক্ষে ১০ ডিজিট)" placeholder="০১XXXXXXXXX"></div>
+                    <div class="form-group"><label for="custPhone">মোবাইল নম্বর *</label><input type="tel" id="custPhone" required pattern="[0-9০-৯+\-\s]{10,15}" title="সঠিক মোবাইল নম্বর দিন (কমপক্ষে ১০ ডিজিট)" placeholder="০১XXXXXXXXX"></div>
                     <div class="checkout-row-2">
                         <div class="form-group"><label for="custDivision">বিভাগ *</label><select id="custDivision" required><option value="">বিভাগ নির্বাচন করুন</option>${divisionOptions}</select></div>
                         <div class="form-group"><label for="custUpazila">উপজেলা *</label><input type="text" id="custUpazila" required placeholder="উপজেলার নাম লিখুন"></div>
@@ -1480,16 +1503,18 @@
                     <div class="form-group">
                         <label for="custPayment">পেমেন্ট মেথড</label>
                         <select id="custPayment">
-                            <option value="প্রথমে অর্ধেক, বাকি অর্ধেক ডেলিভারি দেয়ার পর">প্রথমে অর্ধেক, বাকি অর্ধেক ডেলিভারি দেয়ার পর</option>
-                            <option value="বিকাশ">বিকাশ</option>
-                            </select>
+                            <option value="প্রথমে অর্ধেক, বাকি অর্ধেক ডেলিভারি দেয়ার পর">প্রথমে অর্ধেক (${escapeHtml(halfText)}), বাকি অর্ধেক ডেলিভারি দেয়ার পর</option>
+                            <option value="বিকাশ">বিকাশ (সম্পূর্ণ পেমেন্ট)</option>
+                        </select>
                     </div>
-
+                    <div style="background:var(--bg-muted); padding:10px 12px; border-radius:10px; font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;">
+                        অর্ডার কনফার্ম করার পর সরাসরি WhatsApp-এ বিস্তারিত মেসেজ ও পেমেন্ট তথ্য পাঠানো হবে।
+                    </div>
                     <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:16px;">
                         <span>মোট বিল:</span>
                         <span style="color:var(--accent);">${escapeHtml(totalText)}</span>
                     </div>
-                    <button type="submit" class="checkout-btn">${escapeHtml(getBtnText('confirmOrder'))}</button>
+                    <button type="submit" class="checkout-btn" id="confirmOrderSubmitBtn">${escapeHtml(getBtnText('confirmOrder'))}</button>
                 </form>
             `;
             bindModalCloseButtons();
@@ -1506,6 +1531,9 @@
         async function processOrder(e) {
             e.preventDefault();
             if (!cart.length) { showToast("আপনার ব্যাগ খালি"); return; }
+            const submitBtn = document.getElementById('confirmOrderSubmitBtn');
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'অর্ডার প্রসেস হচ্ছে...'; }
+
             const orderId = 'ECW-' + Math.floor(100000 + Math.random() * 900000);
             const name = document.getElementById('custName').value.trim();
             const phone = document.getElementById('custPhone').value.trim();
@@ -1519,7 +1547,11 @@
             const totalAmount = subtotal + shipping;
             const totalText = `৳ ${totalAmount.toLocaleString('bn-BD')}`;
 
-            if (!name || !phone || !division || !upazila || !address) { showToast("নাম, মোবাইল, বিভাগ, উপজেলা ও ঠিকানা সঠিকভাবে দিন"); return; }
+            if (!name || !phone || !division || !upazila || !address) {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = getBtnText('confirmOrder'); }
+                showToast("নাম, মোবাইল, বিভাগ, উপজেলা ও ঠিকানা সঠিকভাবে দিন");
+                return;
+            }
 
             const requestedByProduct = {};
             for (const cartItem of cart) {
@@ -1527,17 +1559,33 @@
                 requestedByProduct[cartItem.id] = (requestedByProduct[cartItem.id] || 0) + qty;
                 const product = productsData.find(p => p.id === cartItem.id);
                 if (product && typeof product.stock === 'number' && requestedByProduct[cartItem.id] > product.stock) {
-                    showToast(`"${product.title}" এর পর্যাপ্ত স্টক নেই`); return;
+                    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = getBtnText('confirmOrder'); }
+                    showToast(`"${product.title}" এর পর্যাপ্ত স্টক নেই`);
+                    return;
                 }
             }
 
-            const paymentLabelForMsg = payment;
-const orderedProductIds = new Set();
+            const orderedProductIds = new Set();
             const orderedItems = cart.map(i => {
                 const qty = Math.max(1, Number(i.qty || 1));
                 const unitPrice = Number(i.price || 0);
                 return { id: i.id, title: i.title, variant: i.variant, qty, price: unitPrice, lineTotal: unitPrice * qty, image: i.image };
             });
+
+            const orderRecord = {
+                orderId, createdAt: new Date().toISOString(), status: 'Pending',
+                customer: { name, phone, division, upazila, address },
+                paymentMethod: payment, items: orderedItems,
+                subtotal, shipping, total: totalAmount
+            };
+
+            try {
+                await saveOrderToAdminStore(orderRecord);
+            } catch (err) {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = getBtnText('confirmOrder'); }
+                showToast("সার্ভারে অর্ডার পাঠানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");
+                return;
+            }
 
             cart.forEach(cartItem => {
                 const product = productsData.find(p => p.id === cartItem.id);
@@ -1548,24 +1596,14 @@ const orderedProductIds = new Set();
             });
             savePersistedStock();
 
-            const orderRecord = {
-                orderId, createdAt: new Date().toISOString(), status: 'Pending',
-                customer: { name, phone, division, upazila, address },
-                paymentMethod: paymentLabelForMsg, items: orderedItems,
-                subtotal, shipping, total: totalAmount
-            };
-
-            await saveOrderToAdminStore(orderRecord);
             pushOrderHistoryFIFO({
-                orderId, status: 'Pending', total: totalAmount, paymentMethod: paymentLabelForMsg,
-                
+                orderId, status: 'Pending', total: totalAmount, paymentMethod: payment,
                 items: orderedItems.map(i => ({ title: i.title, qty: i.qty })),
                 createdAt: orderRecord.createdAt
             });
 
             const itemsSummary = orderedItems.map((i, idx) => `${idx + 1}. ${i.title} (${i.variant}) × ${i.qty} = ৳ ${i.lineTotal.toLocaleString('bn-BD')}`).join('\n');
-            const tokenLine = '';
-const whatsappMessage =
+            const whatsappMessage =
 `নতুন অর্ডার এসেছে (#${orderId}) — ${siteSettings.brandName || 'Eco Wisp'}
 --------------------------
 নাম: ${name}
@@ -1573,14 +1611,14 @@ const whatsappMessage =
 বিভাগ: ${division}
 উপজেলা: ${upazila}
 ঠিকানা: ${address}
-পেমেন্ট: ${paymentLabelForMsg}
+পেমেন্ট: ${payment}
 
 পণ্যসমূহ:
 ${itemsSummary}
 
 সাবটোটাল: ৳ ${subtotal.toLocaleString('bn-BD')}
 ডেলিভারি চার্জ: ৳ ${shipping.toLocaleString('bn-BD')}
-সর্বমোট বিল: ${totalText}${tokenLine}
+সর্বমোট বিল: ${totalText}
 --------------------------`;
 
             const targetWhatsappUrl = buildWhatsAppOrderUrl(siteSettings.whatsappUrl, whatsappMessage);
@@ -1645,10 +1683,8 @@ ${itemsSummary}
         window.addEventListener('storage', (e) => syncLiveChangesFromAdmin(e.key));
 
         loadAdminManagedConfig(); loadProductsCatalog(); renderCategoryFilterTabsAndFooter(); renderHeroBanners(); initHeroSwipe(); renderAllProducts(); syncPriceSliderBounds(); updateCartUI(); scheduleCenterProductZoom();
-                document.getElementById('clearHistoryBtn')?.addEventListener('click', () => { safeWriteStorage(HISTORY_STORAGE_KEY, []); renderTokenAndHistoryUI(); showToast("অর্ডার হিস্ট্রি মুছে ফেলা হয়েছে"); });
+        document.getElementById('clearHistoryBtn')?.addEventListener('click', () => { safeWriteStorage(HISTORY_STORAGE_KEY, []); renderTokenAndHistoryUI(); showToast("অর্ডার হিস্ট্রি মুছে ফেলা হয়েছে"); });
 
-        const POSTS_STORAGE_KEY = "eco_wisp_store_posts";
-        const POST_REACTIONS_KEY = "eco_wisp_post_reactions";
         const DEFAULT_POSTS = [{ id: "post-1", author: "Eco Wisp", status: "published", timeLabel: "3 hours ago", text: "নতুন হ্যান্ডমেড পণ্য ও স্টাইলিং নিয়ে আমাদের নতুন আপডেট! আপনাদের কেমন লাগলো জানাবেন।", image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1000&q=80", caption: "Eco Wisp Editorial Showcase", taggedProductId: "", taggedProductTitle: "Hand Made Book / Custom T-shirt", likes: 124, dislikes: 2 }];
         function getStorePosts() {
             const saved = safeReadStorage(POSTS_STORAGE_KEY, null);
@@ -1673,7 +1709,7 @@ ${itemsSummary}
             const params = new URLSearchParams(window.location.search);
             const rawPostId = params.get('post');
             if (!rawPostId) return;
-            const escaped = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(rawPostId)) : String(rawPostId).replace(/"/g, '\\"');
+            const escaped = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(rawPostId)) : String(rawPostId).replace(/"/g, '\"');
             const card = document.querySelector(`.post-card[data-post-id="${escaped}"]`);
             if (card) {
                 card.classList.add('shared-highlight');
@@ -1802,15 +1838,9 @@ ${itemsSummary}
                     const tid = String(e.currentTarget.dataset.taggedId || '').trim();
                     const ttitle = String(e.currentTarget.dataset.taggedTitle || '').trim().toLowerCase();
                     let matched = null;
-                    if (tid) {
-                        matched = productsData.find(p => String(p.id).trim() === tid);
-                    }
-                    if (!matched && ttitle) {
-                        matched = productsData.find(p => String(p.title || '').trim().toLowerCase() === ttitle);
-                    }
-                    if (!matched) {
-                        return;
-                    }
+                    if (tid) matched = productsData.find(p => String(p.id).trim() === tid);
+                    if (!matched && ttitle) matched = productsData.find(p => String(p.title || '').trim().toLowerCase() === ttitle);
+                    if (!matched) return;
                     currentCategory = 'all';
                     document.querySelectorAll('.filter-btn').forEach(btn => {
                         const isAll = btn.dataset.cat === 'all';
@@ -1838,29 +1868,25 @@ ${itemsSummary}
             });
             applyImageFallbacks(listEl);
         }
+
+        // FIXED: Firestore is single source of truth for posts
         async function hydratePostsFromFirestore() {
             try {
                 const snap = await getDocs(collection(db, "posts"));
                 if (!snap.empty) {
-                    const localPosts = safeReadStorage(POSTS_STORAGE_KEY, []);
                     const cloudPosts = [];
-                    snap.forEach(d => {
-                        const cp = { id: d.id, ...d.data() };
-                        const lp = Array.isArray(localPosts) ? localPosts.find(x => String(x.id) === String(cp.id)) : null;
-                        cloudPosts.push({
-                            ...cp,
-                            likes: Math.max(Number(cp.likes || 0), Number(lp?.likes || 0)),
-                            dislikes: Math.max(Number(cp.dislikes || 0), Number(lp?.dislikes || 0))
-                        });
-                    });
+                    snap.forEach(d => cloudPosts.push({ id: d.id, ...d.data() }));
                     cloudPosts.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
                     safeWriteStorage(POSTS_STORAGE_KEY, cloudPosts);
                     renderStorePosts();
                     scrollToSharedPostIfAny();
+                } else {
+                    safeWriteStorage(POSTS_STORAGE_KEY, []);
+                    renderStorePosts();
                 }
             } catch (_) {}
         }
-        
+
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', (e) => {
                 const href = anchor.getAttribute('href');
