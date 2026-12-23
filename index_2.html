@@ -739,7 +739,9 @@
         }
         function buildProductShareUrl(productId) {
             const url = new URL(window.location.href);
-            url.searchParams.set('product', String(productId));
+            url.search = '';
+            url.hash = '';
+            url.searchParams.set('product', String(productId).trim());
             return url.toString();
         }
         async function shareProductLink(product) {
@@ -761,14 +763,22 @@
             document.body.removeChild(tempInput);
             showToast("পণ্যটির লিংক কপি হয়েছে");
         }
+        let sharedOpenTimer = null;
         function openSharedProductFromUrl(forceRetry = false) {
             if (hasOpenedSharedLinkProduct && !forceRetry) return;
             const params = new URLSearchParams(window.location.search);
             const rawId = params.get('product');
             if (!rawId) return;
-            const matchedProduct = productsData.find(p => String(p.id).trim() === String(rawId).trim());
-            if (!matchedProduct) return;
+            const targetId = String(rawId).trim();
+            const matchedProduct = productsData.find(p => String(p.id).trim() === targetId);
+            if (!matchedProduct) {
+                if (forceRetry) {
+                    closeAllOverlays(false);
+                }
+                return;
+            }
             hasOpenedSharedLinkProduct = true;
+            if (sharedOpenTimer) clearTimeout(sharedOpenTimer);
             currentCategory = 'all';
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 const isAll = btn.dataset.cat === 'all';
@@ -783,7 +793,7 @@
                 updateSliderFill(slider);
             }
             filterProductsFast();
-            setTimeout(() => {
+            sharedOpenTimer = setTimeout(() => {
                 const escapedId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(matchedProduct.id)) : String(matchedProduct.id).replace(/"/g, '\\"');
                 const cardEl = document.querySelector(`.product-card[data-id="${escapedId}"]`);
                 if (cardEl) {
@@ -791,8 +801,9 @@
                     cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     setTimeout(() => cardEl.classList.remove('shared-highlight'), 2800);
                 }
+                closeAllOverlays(false);
                 openDetailModal(matchedProduct.id, 0);
-            }, 220);
+            }, 180);
         }
         function safeReadStorage(key, fallback) {
             try { const raw = localStorage.getItem(key); if (raw === null) return fallback; return JSON.parse(raw) ?? fallback; } catch (_) { return fallback; }
@@ -807,8 +818,15 @@
                     const data = snap.data();
                     if (Array.isArray(data.banners) && data.banners.length) safeWriteStorage('aurelia_pro_banners', data.banners);
                     if (data.settings && typeof data.settings === 'object') safeWriteStorage('aurelia_pro_settings', data.settings);
-                    if (Array.isArray(data.products) && data.products.length) {
+                    if (Array.isArray(data.products)) {
                         safeWriteStorage('aurelia_pro_products', data.products);
+                        try {
+                            if (data.products.length === 0) {
+                                localStorage.setItem('aurelia_pro_cleared_catalog', '1');
+                            } else {
+                                localStorage.removeItem('aurelia_pro_cleared_catalog');
+                            }
+                        } catch (_) {}
                         const stockMap = {};
                         data.products.forEach(p => { stockMap[p.id] = Math.max(0, Number(p.stock ?? 0)); });
                         safeWriteStorage('aurelia_pro_stock', stockMap);
@@ -1158,7 +1176,8 @@
             const product = productsData.find(p => p.id === productId); if (!product) return;
             const isOutOfStock = Number(product.stock ?? 10) <= 0;
             const buyLabel = isOutOfStock ? getBtnText('outOfStock') : getBtnText('buyNow');
-            document.querySelectorAll(`.product-card[data-id="${productId}"]`).forEach(card => {
+            const escapedPid = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(productId)) : String(productId).replace(/"/g, '\\"');
+            document.querySelectorAll(`.product-card[data-id="${escapedPid}"]`).forEach(card => {
                 const metaTop = card.querySelector('.product-meta-top');
                 const buyBtn = card.querySelector('.add-cart-btn');
                 if (metaTop) {
@@ -1645,7 +1664,8 @@ ${itemsSummary}
         }
         function buildPostShareUrl(postId) {
             const url = new URL(window.location.href);
-            url.searchParams.set('post', String(postId));
+            url.search = '';
+            url.searchParams.set('post', String(postId).trim());
             url.hash = 'postsFeedSection';
             return url.toString();
         }
@@ -1690,7 +1710,7 @@ ${itemsSummary}
                 const baseLikes = Math.max(0, Number(post.likes || 0));
                 const baseDislikes = Math.max(0, Number(post.dislikes || 0));
                 const fullText = getPostBodyText(post), isLong = fullText.length > 130, shortText = isLong ? fullText.slice(0, 130) + '...' : fullText;
-                const safeImg = sanitizeUrl(post.image || '', ''), taggedTitle = String(post.taggedProductTitle || '').trim(), taggedId = String(post.taggedProductId || '').trim(), logoUrl = sanitizeUrl(siteSettings.logoUrl, '');
+                const safeImg = sanitizeUrl(post.image || '', ''), taggedTitle = String(post.taggedProductTitle || post.category || '').trim(), taggedId = String(post.taggedProductId || '').trim(), logoUrl = sanitizeUrl(siteSettings.logoUrl, '');
                 const captionText = String(post.caption || post.category || '').trim();
                 return `
                     <article class="post-card" data-post-id="${escapeHtml(pid)}">
@@ -1706,7 +1726,7 @@ ${itemsSummary}
                             <button type="button" class="post-action-btn post-dislike-btn ${myReact === 'dislike' ? 'active' : ''}"><i class="ri-thumb-down-${myReact === 'dislike' ? 'fill' : 'line'}"></i><span>${baseDislikes}</span></button>
                             <button type="button" class="post-action-btn post-share-btn" aria-label="Share post"><i class="ri-share-forward-line"></i></button>
                         </div>
-                        ${taggedTitle ? `<button type="button" class="post-tagged-pill" data-tagged-id="${escapeHtml(taggedId)}"><i class="ri-shopping-bag-line"></i><span>Product Tagged: ${escapeHtml(taggedTitle)}</span></button>` : ''}
+                        ${taggedTitle ? `<button type="button" class="post-tagged-pill" data-tagged-id="${escapeHtml(taggedId)}" data-tagged-title="${escapeHtml(taggedTitle)}"><i class="ri-shopping-bag-line"></i><span>Product Tagged: ${escapeHtml(taggedTitle)}</span></button>` : ''}
                     </article>
                 `;
             }).join('');
@@ -1780,8 +1800,40 @@ ${itemsSummary}
                 });
                 card.querySelector('.post-tagged-pill')?.addEventListener('click', (e) => {
                     const tid = String(e.currentTarget.dataset.taggedId || '').trim();
-                    if (tid) { const matched = productsData.find(p => String(p.id) === tid); if (matched) openDetailModal(matched.id, 0); }
-                    else document.getElementById('catalogControls')?.scrollIntoView({ behavior: 'smooth' });
+                    const ttitle = String(e.currentTarget.dataset.taggedTitle || '').trim().toLowerCase();
+                    let matched = null;
+                    if (tid) {
+                        matched = productsData.find(p => String(p.id).trim() === tid);
+                    }
+                    if (!matched && ttitle) {
+                        matched = productsData.find(p => String(p.title || '').trim().toLowerCase() === ttitle);
+                    }
+                    if (!matched) {
+                        return;
+                    }
+                    currentCategory = 'all';
+                    document.querySelectorAll('.filter-btn').forEach(btn => {
+                        const isAll = btn.dataset.cat === 'all';
+                        btn.classList.toggle('active', isAll);
+                        btn.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+                    });
+                    const slider = document.getElementById('priceRange');
+                    const prodPrice = Number(matched.price || 0);
+                    if (slider && prodPrice > Number(slider.value)) {
+                        slider.value = prodPrice;
+                        document.getElementById('priceRangeVal').innerText = `৳ ${Number(slider.value).toLocaleString('bn-BD')}`;
+                        updateSliderFill(slider);
+                    }
+                    filterProductsFast();
+                    setTimeout(() => {
+                        const escapedId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(matched.id)) : String(matched.id).replace(/"/g, '\"');
+                        const cardEl = document.querySelector(`.product-card[data-id="${escapedId}"]`);
+                        if (cardEl) {
+                            cardEl.classList.add('shared-highlight');
+                            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            setTimeout(() => cardEl.classList.remove('shared-highlight'), 2800);
+                        }
+                    }, 120);
                 });
             });
             applyImageFallbacks(listEl);
