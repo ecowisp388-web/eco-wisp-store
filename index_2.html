@@ -35,7 +35,6 @@
             --radius-lg: 24px;
             --container-width: 1380px;
             --header-height: 74px;
-            --bottom-nav-height: 48px;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
@@ -51,9 +50,10 @@
             color: var(--text-main);
             line-height: 1.55;
             overflow-x: hidden;
-            padding-bottom: calc(var(--bottom-nav-height) + 24px + env(safe-area-inset-bottom, 0px));
+            padding-bottom: 0;
         }
-        body.search-page-open { overflow: hidden; }
+        body.search-page-open,
+        body.fullscreen-open { overflow: hidden; }
         a { text-decoration: none; color: inherit; }
         button { font-family: inherit; cursor: pointer; border: none; outline: none; background: none; color: inherit; }
         img { max-width: 100%; display: block; }
@@ -112,7 +112,7 @@
         .full-search-go-btn:hover { background: var(--accent-hover); }
         .full-search-body { flex: 1; overflow-y: auto; padding: 20px 18px 40px; scroll-behavior: smooth; overscroll-behavior-y: contain; }
         .full-search-content { max-width: var(--container-width); margin: 0 auto; }
-        .search-section-block { max-width: 960px; margin: 0 auto 16px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px 18px; box-shadow: var(--shadow-sm); }
+        .search-section-block { max-width: 760px; margin: 0 auto 16px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px 18px; box-shadow: var(--shadow-sm); }
         .search-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
         .search-section-title { font-size: 0.94rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 6px; }
         .search-clear-history-btn { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
@@ -156,48 +156,350 @@
         .price-range-wrap input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); border: 3px solid #ffffff; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.35); cursor: grab; }
         .price-range-wrap input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); border: 3px solid #ffffff; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.35); cursor: grab; }
 
-        /* Products Grid */
-        .products-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 50px; }
-        .product-card {
-            background: var(--bg-card); border-radius: var(--radius-md); border: 1.5px solid var(--border-color);
-            overflow: hidden; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.32s ease, outline-color 0.25s ease;
-            display: flex; flex-direction: column; position: relative; box-shadow: var(--shadow-sm);
-            outline: 1.5px solid transparent; outline-offset: 6px; opacity: 0; transform: translateY(10px);
-            animation: cardReveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            scroll-margin-top: calc(var(--header-height) + 32px);
+        /* Post-Style Products Feed */
+        .products-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 720px;
+            margin: 0 auto 24px;
         }
-        .product-card.shared-highlight { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 5px; box-shadow: 0 14px 32px rgba(225, 29, 72, 0.18); }
-        @keyframes cardReveal { to { opacity: 1; transform: translateY(0); } }
-        .product-badge { position: absolute; top: 12px; left: 12px; background: var(--accent); color: #ffffff; font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; z-index: 4; pointer-events: none; }
-        .share-product-btn { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; z-index: 4; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
-        .share-product-btn:hover { background: var(--accent); color: #ffffff; transform: scale(1.06); }
-        .product-img-wrap { position: relative; width: 100%; height: 235px; background: var(--stage-bg, #f1f5f9); overflow: hidden; cursor: pointer; }
-        .card-slider-track { display: flex; flex-wrap: nowrap; width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none; }
+        .product-post-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-margin-top: calc(var(--header-height) + 28px);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .product-post-card.shared-highlight {
+            border-color: var(--accent);
+            outline: 2px solid var(--accent);
+            outline-offset: 4px;
+            box-shadow: 0 14px 32px rgba(225, 29, 72, 0.16);
+        }
+        .product-post-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .product-post-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .product-post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--bg-muted);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .product-post-brand {
+            font-weight: 800;
+            font-size: 0.94rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .product-post-brand i { color: #2563eb; font-size: 0.95rem; }
+        .product-post-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .product-badge-inline {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+        .stock-tag.out-of-stock {
+            font-size: 0.72rem;
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+        .product-post-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.35;
+        }
+        .product-post-desc {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            white-space: pre-line;
+            line-height: 1.5;
+        }
+        .product-read-more {
+            align-self: flex-start;
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.84rem;
+            margin-top: -6px;
+        }
+
+        /* Product Media Slider (No scroll auto-zoom) */
+        .product-media-wrap {
+            position: relative;
+            width: 100%;
+            height: 360px;
+            background: var(--stage-bg, #f1f5f9);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+        .card-slider-track {
+            display: flex;
+            flex-wrap: nowrap;
+            width: 100%;
+            height: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
         .card-slider-track::-webkit-scrollbar { display: none; }
-        .card-slide-item { flex: 0 0 100%; width: 100%; max-width: 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; }
-        .card-slide-item img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; transform: scale(1); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
-        .product-card.scroll-center-zoom { border-color: rgba(225, 29, 72, 0.55); outline: 1.5px solid var(--accent); outline-offset: 6px; box-shadow: 0 14px 28px rgba(225, 29, 72, 0.12); }
-        .product-card.scroll-center-zoom .card-slide-item img { transform: scale(1.06); }
-        .product-img-wrap.cutout-mode .card-slide-item img { object-fit: contain; }
-        @media (hover: hover) and (pointer: fine) {
-            .product-card:hover { transform: translateY(-3px); border-color: rgba(225, 29, 72, 0.35); }
-            .product-card:hover .card-slide-item img { transform: scale(1.06); }
+        .card-slide-item {
+            flex: 0 0 100%;
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            scroll-snap-align: center;
+            scroll-snap-stop: always;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
         }
-        .card-slide-dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; background: rgba(15, 23, 42, 0.55); padding: 4px 8px; border-radius: 999px; z-index: 3; }
-        .card-slide-dot { width: 7px; height: 7px; padding: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.55); transition: all 0.2s ease; }
+        .card-slide-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .product-media-wrap.cutout-mode .card-slide-item img {
+            object-fit: contain;
+        }
+        .card-slide-dots {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+            background: rgba(15, 23, 42, 0.55);
+            padding: 4px 9px;
+            border-radius: 999px;
+            z-index: 3;
+        }
+        .card-slide-dot {
+            width: 7px;
+            height: 7px;
+            padding: 0;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.55);
+            transition: all 0.2s ease;
+        }
         .card-slide-dot.active { width: 16px; background: #ffffff; }
-        .product-info { padding: 16px; display: flex; flex-direction: column; flex: 1; }
-        .product-meta-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-        .product-cat { font-size: 0.74rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
-        .stock-tag.out-of-stock { font-size: 0.74rem; color: var(--danger); font-weight: 700; }
-        .product-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
-        .product-bottom { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-color); }
-        .price-wrap { display: flex; flex-direction: column; }
-        .current-price { font-size: 1.1rem; font-weight: 800; }
-        .old-price { font-size: 0.8rem; color: var(--text-muted); text-decoration: line-through; }
-        .add-cart-btn { background: var(--text-main); color: var(--bg-card); padding: 9px 16px; border-radius: 9px; font-size: 0.86rem; font-weight: 600; display: flex; align-items: center; gap: 6px; transition: background-color 0.2s ease, color 0.2s ease; }
+
+        .product-post-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+        .price-wrap { display: flex; align-items: baseline; gap: 8px; }
+        .current-price { font-size: 1.2rem; font-weight: 800; color: var(--text-main); }
+        .old-price { font-size: 0.85rem; color: var(--text-muted); text-decoration: line-through; }
+        .post-card-actions { display: flex; align-items: center; gap: 8px; }
+        .share-product-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: var(--bg-muted);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .share-product-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: rgba(225, 29, 72, 0.3); }
+        .add-cart-btn {
+            background: var(--text-main);
+            color: var(--bg-card);
+            padding: 9px 18px;
+            border-radius: 9px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
         .add-cart-btn:hover { background: var(--accent); color: #ffffff; }
         .add-cart-btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+
+        /* Fullscreen Blurred Product Viewer (Clean Center + FRONT / BACK Pill) */
+        .fullscreen-viewer {
+            position: fixed;
+            inset: 0;
+            z-index: 2500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px 32px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.28s ease, visibility 0.28s ease;
+            overflow: hidden;
+        }
+        .fullscreen-viewer.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .fullscreen-blur-bg {
+            position: absolute;
+            inset: -40px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: blur(36px) saturate(1.12);
+            transform: scale(1.14);
+            opacity: 0.88;
+            z-index: 0;
+            transition: background-image 0.35s ease;
+        }
+        .fullscreen-blur-tint {
+            position: absolute;
+            inset: 0;
+            background: rgba(241, 245, 249, 0.42);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            z-index: 1;
+        }
+        .fullscreen-close-btn {
+            position: fixed;
+            top: max(16px, env(safe-area-inset-top, 16px));
+            right: 16px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.85);
+            color: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+            z-index: 4;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+        .fullscreen-close-btn:hover { background: #ffffff; transform: scale(1.06); }
+        .fullscreen-stage-wrap {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: min(88vw, 560px);
+            height: min(68vh, 580px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1400px;
+            user-select: none;
+        }
+        .fullscreen-3d-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .fullscreen-3d-card.show-back {
+            transform: rotateY(180deg);
+        }
+        .fullscreen-3d-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .fullscreen-3d-face.back {
+            transform: rotateY(180deg);
+        }
+        .fullscreen-3d-face img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 14px;
+            filter: drop-shadow(0 24px 36px rgba(15, 23, 42, 0.22));
+        }
+        .fullscreen-toggle-bar {
+            position: relative;
+            z-index: 3;
+            margin-top: 22px;
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid #cbd5e1;
+            border-radius: 999px;
+            padding: 4px;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+        }
+        .fs-side-btn {
+            padding: 8px 24px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #475569;
+            transition: background-color 0.22s ease, color 0.22s ease;
+        }
+        .fs-side-btn.active {
+            background: #1e293b;
+            color: #ffffff;
+        }
 
         /* Drawers */
         .drawer-backdrop { position: fixed; inset: 0; background: rgba(6, 9, 19, 0.65); z-index: 2000; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s ease; }
@@ -221,24 +523,9 @@
         .checkout-btn { width: 100%; background: var(--accent); color: #ffffff; padding: 13px; border-radius: 11px; font-size: 0.98rem; font-weight: 700; }
         .checkout-btn:hover { background: var(--accent-hover); }
 
-        /* Modal & 3D Product Flip Viewer */
-        .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -46%) scale(0.96); background: var(--bg-card); width: 92%; max-width: 820px; border-radius: var(--radius-lg); z-index: 2002; padding: 28px; box-shadow: var(--shadow-lg); opacity: 0; visibility: hidden; transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s ease; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border-color); scroll-behavior: smooth; }
+        /* Modal (Checkout & Contact) */
+        .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -46%) scale(0.96); background: var(--bg-card); width: 92%; max-width: 540px; border-radius: var(--radius-lg); z-index: 2002; padding: 26px; box-shadow: var(--shadow-lg); opacity: 0; visibility: hidden; transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s ease; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border-color); scroll-behavior: smooth; }
         .modal.open { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
-        .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
-        .modal-viewer-col { display: flex; flex-direction: column; gap: 12px; }
-        .modal-3d-stage { position: relative; border-radius: var(--radius-md); height: 320px; background: var(--modal-stage-bg, #f1f5f9); perspective: 1100px; user-select: none; overflow: hidden; }
-        .modal-3d-card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
-        .modal-3d-card.show-back { transform: rotateY(180deg); }
-        .modal-3d-face { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: var(--radius-md); overflow: hidden; }
-        .modal-3d-face.back { transform: rotateY(180deg); }
-        .modal-3d-face img { width: 100%; height: 100%; object-fit: cover; }
-        .modal-3d-stage.cutout-mode .modal-3d-face img { object-fit: contain; }
-        .modal-3d-side-tag { position: absolute; bottom: 10px; left: 10px; background: rgba(15, 23, 42, 0.72); color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; z-index: 2; pointer-events: none; }
-        .modal-3d-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .rotate-side-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: var(--radius-sm); background: var(--bg-muted); color: var(--text-main); border: 1.5px solid var(--border-color); font-size: 0.86rem; font-weight: 700; }
-        .rotate-side-btn:hover { border-color: var(--accent); color: var(--accent); }
-        .rotate-side-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-        .modal-stock-badge.out { display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: rgba(239, 68, 68, 0.12); color: var(--danger); margin-bottom: 12px; }
         .whatsapp-contact-btn { display: inline-flex; align-items: center; gap: 8px; background: #16a34a; color: #ffffff; padding: 10px 18px; border-radius: 50px; font-weight: 700; font-size: 0.92rem; }
         .whatsapp-contact-btn:hover { background: #15803d; transform: translateY(-2px); }
 
@@ -249,7 +536,7 @@
 
         .toast {
             position: fixed;
-            bottom: calc(var(--bottom-nav-height) + 14px + env(safe-area-inset-bottom, 0px));
+            bottom: max(20px, env(safe-area-inset-bottom, 20px));
             right: 20px;
             background: #0f172a;
             color: #ffffff;
@@ -269,97 +556,15 @@
         }
         .toast.show { transform: translateY(0); opacity: 1; }
 
-        .history-card, .active-order-card { border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; background: var(--bg-muted); display: flex; flex-direction: column; gap: 8px; }
-        .history-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.84rem; font-weight: 800; }
-        .history-status-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-        .st-pending { background: #fef3c7; color: #92400e; }
-        .st-progress { background: #dbeafe; color: #1d4ed8; }
-        .st-delivery { background: #ede9fe; color: #6d28d9; }
-        .st-completed { background: #d1fae5; color: #065f46; }
-        .st-cancelled { background: #fee2e2; color: #991b1b; }
-        .active-order-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .step-pill { text-align: center; padding: 4px 6px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; background: #e2e8f0; color: #64748b; }
-        .step-pill.done { background: #d1fae5; color: #065f46; }
-
-        footer { background: #060913; color: #cbd5e1; padding: 45px 0 22px; border-top: 1px solid #1e293b; }
+        footer { background: #060913; color: #cbd5e1; margin-top: 56px; padding: 54px 0 28px; border-top: 1px solid #1e293b; }
         .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 32px; margin-bottom: 28px; }
         .footer-col h4 { color: #ffffff; font-size: 1.05rem; margin-bottom: 14px; }
         .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 0.9rem; }
         .footer-bottom { border-top: 1px solid #1e293b; padding-top: 18px; text-align: center; font-size: 0.86rem; }
 
-        /* Updated Bottom Navigation with safe-area support */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(520px, 100%);
-            height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
-            padding-bottom: env(safe-area-inset-bottom, 0px);
-            background: rgba(255, 255, 255, 0.98);
-            border: 1px solid var(--border-color);
-            border-bottom: none;
-            border-radius: 8px 8px 0 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-around;
-            z-index: 1500;
-            box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
-        }
-        .bottom-nav-btn {
-            flex: 1;
-            height: 100%;
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            font-size: 0.74rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            position: relative;
-            border-radius: 4px;
-            transition: color 0.2s ease, background-color 0.2s ease;
-        }
-        .bottom-nav-btn i { font-size: 1rem; line-height: 1; }
-        .bottom-nav-btn.active { color: var(--accent); background: rgba(225, 29, 72, 0.06); }
-        .bottom-nav-btn.active::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 16%;
-            right: 16%;
-            height: 2.5px;
-            border-radius: 2px;
-            background: var(--accent);
-        }
-
-        .posts-feed-section { margin: 10px 0 36px; scroll-margin-top: calc(var(--header-height) + 16px); }
-        .posts-feed-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-        .posts-feed-header h3 { font-size: 1.08rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-        .posts-feed-list { display: flex; flex-direction: column; gap: 16px; }
-        .post-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow-sm); scroll-margin-top: calc(var(--header-height) + 24px); }
-        .post-card.shared-highlight { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 4px; }
-        .post-author-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-        .post-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--bg-muted); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 800; flex-shrink: 0; }
-        .post-author-name { font-weight: 800; font-size: 0.94rem; display: flex; align-items: center; gap: 5px; }
-        .post-author-name i { color: #2563eb; font-size: 0.95rem; }
-        .post-time { font-size: 0.76rem; color: var(--text-muted); }
-        .post-text { font-size: 0.92rem; color: var(--text-main); margin-bottom: 10px; white-space: pre-line; }
-        .post-read-more { color: var(--accent); font-weight: 700; font-size: 0.84rem; margin-bottom: 10px; display: inline-block; }
-        .post-media-wrap { border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border-color); margin-bottom: 8px; background: var(--bg-muted); }
-        .post-media-wrap img { width: 100%; max-height: 360px; object-fit: cover; }
-        .post-media-caption { padding: 8px 12px; font-size: 0.84rem; font-weight: 600; color: var(--text-muted); background: var(--bg-muted); }
-        .post-actions-row { display: flex; align-items: center; gap: 16px; padding-top: 8px; border-top: 1px solid var(--border-color); font-size: 0.86rem; font-weight: 700; }
-        .post-action-btn { display: inline-flex; align-items: center; gap: 5px; color: var(--text-main); padding: 4px 6px; border-radius: 8px; }
-        .post-action-btn.active { color: var(--accent); }
-        .post-tagged-pill { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--bg-muted); border: 1px solid var(--border-color); font-size: 0.8rem; font-weight: 700; }
-
-        @media (max-width: 1100px) { .products-grid { grid-template-columns: repeat(3, 1fr); } }
         @media (max-width: 860px) {
             header { backdrop-filter: none; background: rgba(255, 255, 255, 0.98); }
             .features-bar { grid-template-columns: repeat(2, 1fr); }
-            .products-grid { grid-template-columns: repeat(2, 1fr); }
             .footer-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 600px) {
@@ -375,24 +580,11 @@
             .hero-slide { padding: 26px 22px; min-height: 185px; }
             .hero-slide h1, .hero-slide h2 { font-size: 1.5rem; }
             .features-bar { grid-template-columns: 1fr 1fr; }
-            .products-grid { grid-template-columns: 1fr; }
-            .modal-grid { grid-template-columns: 1fr; }
-            .modal-3d-stage { height: 270px; }
+            .product-media-wrap { height: 300px; }
             .checkout-row-2 { grid-template-columns: 1fr; gap: 0; }
             .price-range-wrap { width: 100%; justify-content: space-between; }
             .price-range-wrap input[type="range"] { flex: 1; }
-            .bottom-nav {
-                left: 0;
-                right: 0;
-                bottom: 0;
-                transform: none;
-                width: 100%;
-                border-radius: 0;
-                border-left: none;
-                border-right: none;
-                border-bottom: none;
-            }
-            .bottom-nav-btn { border-radius: 0; }
+            .fullscreen-stage-wrap { max-width: 92vw; height: 64vh; }
         }
     </style>
 </head>
@@ -457,12 +649,25 @@
                 <input type="range" id="priceRange" min="0" max="6500" step="1" value="6500" aria-label="সর্বোচ্চ দাম ফিল্টার">
             </div>
         </div>
-        <div class="products-grid" id="productsGrid"></div>
-        <section class="posts-feed-section" id="postsFeedSection" aria-label="Store Posts">
-            <div class="posts-feed-header"><h3><i class="ri-article-line" style="color:var(--accent);"></i> Latest Posts</h3></div>
-            <div class="posts-feed-list" id="postsFeedList"></div>
-        </section>
+        <div class="products-feed" id="productsGrid"></div>
     </main>
+
+    <!-- Fullscreen Blurred Product Viewer -->
+    <div class="fullscreen-viewer" id="fullscreenViewer" role="dialog" aria-modal="true" aria-label="পণ্য ফুলস্ক্রিন ভিউ">
+        <div class="fullscreen-blur-bg" id="fsBlurBg"></div>
+        <div class="fullscreen-blur-tint"></div>
+        <button type="button" class="fullscreen-close-btn" id="fsCloseBtn" aria-label="বন্ধ করুন"><i class="ri-close-line"></i></button>
+        <div class="fullscreen-stage-wrap">
+            <div class="fullscreen-3d-card" id="fs3DCard">
+                <div class="fullscreen-3d-face front"><img id="fsFrontImg" src="" alt="Front"></div>
+                <div class="fullscreen-3d-face back"><img id="fsBackImg" src="" alt="Back"></div>
+            </div>
+        </div>
+        <div class="fullscreen-toggle-bar" role="group" aria-label="FRONT ও BACK পরিবর্তন করুন">
+            <button type="button" class="fs-side-btn active" id="fsFrontBtn" aria-pressed="true">FRONT</button>
+            <button type="button" class="fs-side-btn" id="fsBackBtn" aria-pressed="false">BACK</button>
+        </div>
+    </div>
 
     <div class="drawer-backdrop" id="backdrop"></div>
 
@@ -479,43 +684,6 @@
             <button type="button" class="checkout-btn" id="openCheckoutBtn">চেকআউট সম্পন্ন করুন &rarr;</button>
         </div>
     </aside>
-
-    <aside class="side-drawer" id="historyDrawer" role="dialog" aria-modal="true" aria-labelledby="historyDrawerTitle">
-        <div class="drawer-header">
-            <h3 id="historyDrawerTitle"><i class="ri-history-line" style="color:var(--accent);"></i> আমার অর্ডার হিস্ট্রি (শেষ ৭টি)</h3>
-            <button type="button" class="close-overlay-btn" style="font-size:1.5rem;" aria-label="হিস্ট্রি বন্ধ করুন"><i class="ri-close-line"></i></button>
-        </div>
-        <div class="drawer-items" id="historyItemsContainer"></div>
-        <div class="drawer-footer">
-            <button type="button" class="checkout-btn" style="background:#334155;" id="clearHistoryBtn">হিস্ট্রি মুছুন</button>
-        </div>
-    </aside>
-
-    <aside class="side-drawer" id="activeOrderDrawer" role="dialog" aria-modal="true" aria-labelledby="activeOrderDrawerTitle">
-        <div class="drawer-header">
-            <h3 id="activeOrderDrawerTitle"><i class="ri-hammer-line" style="color:var(--accent);"></i> চলমান অর্ডার (বানানো হচ্ছে)</h3>
-            <button type="button" class="close-overlay-btn" style="font-size:1.5rem;" aria-label="চলমান অর্ডার বন্ধ করুন"><i class="ri-close-line"></i></button>
-        </div>
-        <div class="drawer-items" id="activeOrderItemsContainer"></div>
-        <div class="drawer-footer">
-            <div class="summary-line"><span>লাইভ স্ট্যাটাস:</span><strong id="activeOrderStatusSummary" style="color:var(--accent);">চেক করা হচ্ছে...</strong></div>
-        </div>
-    </aside>
-
-    <nav class="bottom-nav" id="bottomNav" aria-label="Bottom Navigation">
-        <button type="button" class="bottom-nav-btn active" id="bnavHome" data-bnav="home">
-            <i class="ri-home-5-line"></i>
-            <span>Home</span>
-        </button>
-        <button type="button" class="bottom-nav-btn" id="bnavActiveOrder" data-bnav="active-order">
-            <i class="ri-truck-line"></i>
-            <span>Active Order</span>
-        </button>
-        <button type="button" class="bottom-nav-btn" id="bnavHistory" data-bnav="history">
-            <i class="ri-history-line"></i>
-            <span>History</span>
-        </button>
-    </nav>
 
     <div class="modal" id="dynamicModal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
         <div id="modalContent"><h2 id="modalHeading" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">মডাল</h2></div>
@@ -544,7 +712,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, increment, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyA_rjuq6aILsWEls72ElpbUKSxSfbm2UKY",
@@ -559,179 +727,14 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // Unified storage keys matching admin panel (index.html)
-        const HISTORY_STORAGE_KEY = "eco_wisp_order_history_7";
-        const POSTS_STORAGE_KEY = "eco_wisp_store_posts";
-        const POST_REACTIONS_KEY = "eco_wisp_post_reactions";
         const ORDERS_STORAGE_KEY = "aurelia_pro_orders";
         const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80";
         const DEFAULT_WHATSAPP_REDIRECT = "https://wa.me/8801356144216?s=t";
 
-        // Track active bottom nav state & saved scroll position for drawers
-        let activeBottomNavKey = 'home';
-        let savedScrollY = 0;
-
-        async function renderActiveOrdersDrawer() {
-            const container = document.getElementById('activeOrderItemsContainer');
-            const summaryEl = document.getElementById('activeOrderStatusSummary');
-            if (!container) return;
-
-            await syncHistoryStatusesFromFirestore();
-            const hist = getOrderHistoryFIFO();
-            const activeOrders = hist.filter(o => !['Delivered', 'Completed', 'Cancelled'].includes(o.status));
-
-            if (!activeOrders.length) {
-                container.innerHTML = `<div style="text-align:center; padding:45px 0; color:var(--text-muted);">বর্তমানে কোনো চলমান অর্ডার নেই। অর্ডার করলে এখানে দেখতে পারবেন আপনি কী অর্ডার করেছেন এবং সেটি বানানো হচ্ছে কি না।</div>`;
-                if (summaryEl) summaryEl.textContent = 'কোনো চলমান অর্ডার নেই';
-                return;
-            }
-            if (summaryEl) summaryEl.textContent = `${activeOrders.length}টি অর্ডার প্রসেসে আছে`;
-
-            container.innerHTML = activeOrders.map(ord => {
-                const st = getStatusMeta(ord.status);
-                const isCrafting = ord.status === 'Confirmed' || ord.status === 'InProgress' || ord.status === 'OutForDelivery';
-                const isDelivery = ord.status === 'OutForDelivery';
-                const itemsHtml = (ord.items || []).map(i => `<li>${escapeHtml(i.title)} × ${Number(i.qty || 1)}</li>`).join('');
-                return `
-                    <div class="active-order-card">
-                        <div class="history-card-head">
-                            <span>#${escapeHtml(ord.orderId)}</span>
-                            <span class="history-status-pill ${st.cls}"><i class="${st.icon}"></i> ${st.label}</span>
-                        </div>
-                        <ul style="padding-left:18px; font-size:0.86rem; color:var(--text-main);">${itemsHtml}</ul>
-                        <div class="active-order-steps">
-                            <div class="step-pill done">১. অর্ডার গৃহীত</div>
-                            <div class="step-pill ${isCrafting ? 'done' : ''}">২. বানানো হচ্ছে</div>
-                            <div class="step-pill ${isDelivery ? 'done' : ''}">৩. ডেলিভারি</div>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; font-size:0.83rem; color:var(--text-muted);">
-                            <span>পেমেন্ট: ${escapeHtml(ord.paymentMethod || 'বিকাশ')}</span>
-                            <strong style="color:var(--accent);">৳ ${Number(ord.total || 0).toLocaleString('bn-BD')}</strong>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function setActiveBottomNav(key) {
-            activeBottomNavKey = key;
-            document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.bnav === key);
-            });
-        }
-
-        // Two-stage Home tap behavior:
-        // 1) If coming from another drawer/view -> close drawer, mark Home active, keep scroll position
-        // 2) If already on Home with no drawer open -> smoothly scroll to top
-        document.getElementById('bnavHome')?.addEventListener('click', () => {
-            const anyDrawerOpen = Array.from(document.querySelectorAll('.side-drawer')).some(d => d.classList.contains('open'));
-            const modalOpen = document.getElementById('dynamicModal')?.classList.contains('open');
-            const isReturningToHome = activeBottomNavKey !== 'home' || anyDrawerOpen || modalOpen;
-
-            if (isReturningToHome) {
-                closeAllOverlays(false);
-                setActiveBottomNav('home');
-                // Scroll position is intentionally preserved
-            } else {
-                setActiveBottomNav('home');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        });
-        document.getElementById('bnavActiveOrder')?.addEventListener('click', async () => {
-            savedScrollY = window.scrollY;
-            setActiveBottomNav('active-order');
-            openDrawer('activeOrderDrawer');
-            await renderActiveOrdersDrawer();
-        });
-        document.getElementById('bnavHistory')?.addEventListener('click', async () => {
-            savedScrollY = window.scrollY;
-            setActiveBottomNav('history');
-            openDrawer('historyDrawer');
-            await syncHistoryStatusesFromFirestore();
-        });
-
-        function getOrderHistoryFIFO() {
-            const arr = safeReadStorage(HISTORY_STORAGE_KEY, []);
-            return Array.isArray(arr) ? arr.slice(0, 7) : [];
-        }
-        function pushOrderHistoryFIFO(entry) {
-            const current = getOrderHistoryFIFO().filter(x => x.orderId !== entry.orderId);
-            const updated = [entry, ...current].slice(0, 7);
-            safeWriteStorage(HISTORY_STORAGE_KEY, updated);
-            renderTokenAndHistoryUI();
-        }
-        function getStatusMeta(status) {
-            switch (status) {
-                case 'Confirmed':
-                case 'InProgress': return { label: 'কাজ চলছে', cls: 'st-progress', icon: 'ri-loader-4-line' };
-                case 'OutForDelivery': return { label: 'ডেলিভারি হচ্ছে', cls: 'st-delivery', icon: 'ri-truck-line' };
-                case 'Delivered':
-                case 'Completed': return { label: 'অর্ডার সফল হয়েছে', cls: 'st-completed', icon: 'ri-checkbox-circle-fill' };
-                case 'Cancelled': return { label: 'অর্ডার বাতিল', cls: 'st-cancelled', icon: 'ri-close-circle-fill' };
-                default: return { label: 'পেন্ডিং', cls: 'st-pending', icon: 'ri-time-line' };
-            }
-        }
-
-        async function syncHistoryStatusesFromFirestore() {
-            const hist = getOrderHistoryFIFO();
-            if (!hist.length) return;
-            let changed = false;
-            const synced = [];
-            for (const item of hist) {
-                try {
-                    const snap = await getDoc(doc(db, "orders", String(item.orderId)));
-                    if (snap.exists()) {
-                        const cloudData = snap.data() || {};
-                        const cloudStatus = cloudData.status;
-                        if (cloudStatus && cloudStatus !== item.status) {
-                            item.status = cloudStatus;
-                            changed = true;
-                        }
-                        synced.push(item);
-                    } else {
-                        changed = true;
-                    }
-                } catch (_) {
-                    synced.push(item);
-                }
-            }
-            if (changed) {
-                safeWriteStorage(HISTORY_STORAGE_KEY, synced.slice(0, 7));
-                renderTokenAndHistoryUI();
-            }
-        }
-
-        function renderTokenAndHistoryUI() {
-            const hist = getOrderHistoryFIFO();
-            const container = document.getElementById('historyItemsContainer');
-            if (!container) return;
-            if (!hist.length) {
-                container.innerHTML = `<div style="text-align:center; padding:45px 0; color:var(--text-muted);">আপনার কোনো সাম্প্রতিক অর্ডার হিস্ট্রি নেই।</div>`;
-                return;
-            }
-            container.innerHTML = hist.map(ord => {
-                const st = getStatusMeta(ord.status);
-                const titles = (ord.items || []).map(i => `${escapeHtml(i.title)} × ${i.qty}`).join(', ');
-                return `
-                    <div class="history-card">
-                        <div class="history-card-head">
-                            <span>#${escapeHtml(ord.orderId)}</span>
-                            <span class="history-status-pill ${st.cls}"><i class="${st.icon}"></i> ${st.label}</span>
-                        </div>
-                        <div style="font-size:0.84rem; color:var(--text-main);">${titles || 'পণ্য'}</div>
-                        <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--text-muted);">
-                            <span>পেমেন্ট: ${escapeHtml(ord.paymentMethod || 'বিকাশ')}</span>
-                            <strong style="color:var(--accent);">৳ ${Number(ord.total || 0).toLocaleString('bn-BD')}</strong>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
         const DEFAULT_CATEGORY_LABELS = { electronics: "ইলেকট্রনিক্স", fashion: "ফ্যাশন", accessories: "অ্যাক্সেসরিজ" };
         const BANGLADESH_DIVISIONS = ["ঢাকা", "চট্টগ্রাম", "রাজশাহী", "খুলনা", "সিলেট", "রংপুর", "বরিশাল", "ময়মনসিংহ"];
         const DEFAULT_HERO_BANNERS = [
-            { id: 1, tag: "নতুন কালেকশন ২০২৬", title: "আধুনিক লাইফস্টাইল ও লাক্সারি স্টোর", subtitle: "১০০% অরিজিনাল পণ্য, পাশে স্লাইড করে ডিজাইন দেখা এবং স্মুথ প্রোডাক্ট ভিউ।", image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=80" },
+            { id: 1, tag: "নতুন কালেকশন ২০২৬", title: "আধুনিক লাইফস্টাইল ও লাক্সারি স্টোর", subtitle: "১০০% অরিজিনাল পণ্য, পাশে স্লাইড করে ডিজাইন দেখা এবং স্মুথ ফুলস্ক্রিন ভিউ।", image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=80" },
             { id: 2, tag: "স্পেশাল অফার", title: "প্রিমিয়াম গ্যাজেট ও স্মার্ট অ্যাক্সেসরিজ", subtitle: "সহজে সার্চ ও ক্যাটাগরি ফিল্টার করে খুঁজে নিন পছন্দের পণ্য।", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=80" },
             { id: 3, tag: "এক্সক্লুসিভ ফ্যাশন", title: "স্টাইলিশ ঘড়ি, ব্যাগ ও স্নিকার্স", subtitle: "প্রতিটি পণ্যের একাধিক ডিজাইন কার্ডেই স্লাইড করে দেখে বেছে নিন আপনার পছন্দেরটি।", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=80" }
         ];
@@ -750,7 +753,7 @@
             features: ["দ্রুত হোম ডেলিভারি", "১০০% অরিজিনাল", "ক্যাশ ও ডিজিটাল পে", "৭ দিনের রিটার্ন"],
             buttons: {
                 searchGo: "খুঁজুন", buyNow: "কিনুন", outOfStock: "স্টক নেই", addToBag: "ব্যাগে যোগ করুন",
-                frontSide: "ফ্রন্ট সাইড", backSide: "ব্যাক সাইড", checkout: "চেকআউট সম্পন্ন করুন →",
+                frontSide: "FRONT", backSide: "BACK", checkout: "চেকআউট সম্পন্ন করুন →",
                 confirmOrder: "অর্ডার কনফার্ম করুন", doneBtn: "ঠিক আছে", whatsappBtn: "WhatsApp-এ মেসেজ দিন"
             },
             footerDesc: "প্রিমিয়াম পণ্য ও সহজ অনলাইন শপিং অভিজ্ঞতা।",
@@ -762,13 +765,58 @@
         let HERO_BANNERS = [];
         let siteSettings = { ...DEFAULT_SITE_SETTINGS, buttons: { ...DEFAULT_SITE_SETTINGS.buttons } };
         let productsData = [];
-        let cart = safeReadStorage('aurelia_pro_cart', []);
-        let recentSearches = safeReadStorage('aurelia_recent_searches', []);
+        function getOrCreateCustomerSessionId() {
+            const KEY = 'aurelia_customer_session_id';
+            let sid = '';
+            try {
+                sid = sessionStorage.getItem(KEY) || '';
+                if (!sid) {
+                    const rand = (typeof crypto !== 'undefined' && crypto.randomUUID)
+                        ? crypto.randomUUID()
+                        : (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
+                    sid = 'cust_' + rand;
+                    sessionStorage.setItem(KEY, sid);
+                }
+            } catch (_) {
+                sid = 'cust_mem_' + Date.now().toString(36);
+            }
+            return sid;
+        }
+        const CUSTOMER_SESSION_ID = getOrCreateCustomerSessionId();
+        const CART_STORAGE_KEY = `aurelia_pro_cart_${CUSTOMER_SESSION_ID}`;
+        const SEARCH_HISTORY_KEY = `aurelia_recent_searches_${CUSTOMER_SESSION_ID}`;
+
+        function readCustomerCart() {
+            try {
+                const raw = sessionStorage.getItem(CART_STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) { return []; }
+        }
+        function writeCustomerCart(nextCart) {
+            try { sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(nextCart)); } catch (_) {}
+        }
+        function readCustomerSearches() {
+            try {
+                const raw = sessionStorage.getItem(SEARCH_HISTORY_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) { return []; }
+        }
+        function writeCustomerSearches(list) {
+            try { sessionStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(list)); } catch (_) {}
+        }
+
+        let cart = readCustomerCart();
+        let recentSearches = readCustomerSearches();
         let currentCategory = 'all';
         let activeCardSlideIndex = {};
         let lastFocusedElement = null;
         let toastTimer = null;
         let hasOpenedSharedLinkProduct = false;
+        let fsActiveSlide = { frontImage: FALLBACK_IMAGE, backImage: FALLBACK_IMAGE };
 
         function syncCartPricesFromCatalog() {
             let changed = false;
@@ -780,7 +828,7 @@
                 }
                 return item;
             });
-            if (changed) safeWriteStorage('aurelia_pro_cart', cart);
+            if (changed) writeCustomerCart(cart);
         }
 
         function syncOgTitle(titleText) {
@@ -842,15 +890,15 @@
             }
             filterProductsFast();
             sharedOpenTimer = setTimeout(() => {
-                const escapedId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(matchedProduct.id)) : String(matchedProduct.id).replace(/"/g, '\"');
-                const cardEl = document.querySelector(`.product-card[data-id="${escapedId}"]`);
+                const escapedId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(matchedProduct.id)) : String(matchedProduct.id).replace(/"/g, '"');
+                const cardEl = document.querySelector(`.product-post-card[data-id="${escapedId}"]`);
                 if (cardEl) {
                     cardEl.classList.add('shared-highlight');
                     cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     setTimeout(() => cardEl.classList.remove('shared-highlight'), 2800);
                 }
                 closeAllOverlays(false);
-                openDetailModal(matchedProduct.id, 0);
+                openFullscreenViewer(matchedProduct.id, 0);
             }, 180);
         }
         function safeReadStorage(key, fallback) {
@@ -876,10 +924,6 @@
                         const stockMap = {};
                         data.products.forEach(p => { stockMap[p.id] = Math.max(0, Number(p.stock ?? 0)); });
                         safeWriteStorage('aurelia_pro_stock', stockMap);
-                    }
-                    if (Array.isArray(data.posts)) {
-                        safeWriteStorage(POSTS_STORAGE_KEY, data.posts);
-                        renderStorePosts();
                     }
                     loadAdminManagedConfig();
                     loadProductsCatalog();
@@ -1084,21 +1128,20 @@
             const clean = String(term || '').trim();
             if (!clean) return;
             recentSearches = [clean, ...recentSearches.filter(t => t.toLowerCase() !== clean.toLowerCase())].slice(0, 8);
-            safeWriteStorage('aurelia_recent_searches', recentSearches);
+            writeCustomerSearches(recentSearches);
         }
-        function clearRecentSearches() { recentSearches = []; try { localStorage.removeItem('aurelia_recent_searches'); } catch (_) {} renderSearchChipsPanel(); }
+        function clearRecentSearches() { recentSearches = []; try { sessionStorage.removeItem(SEARCH_HISTORY_KEY); } catch (_) {} renderSearchChipsPanel(); }
         function renderMatchedProductsOnly(matched, rawQuery) {
             const cleanQuery = String(rawQuery || '').trim();
             if (!matched.length) {
                 fullSearchBodyContent.innerHTML = `<div class="search-section-block" id="searchEmptyState" style="text-align:center; padding:42px 16px; color:var(--text-muted);"><i class="ri-search-eye-line" style="font-size:2.4rem; display:block; margin-bottom:8px; opacity:0.6;"></i>"<strong>${escapeHtml(cleanQuery)}</strong>" এর সাথে মিলে এমন কোনো পণ্য পাওয়া যায়নি।</div>`;
                 return;
             }
-            fullSearchBodyContent.innerHTML = `<div class="products-grid" id="searchResultsGrid" style="margin-bottom:10px;"></div>`;
+            fullSearchBodyContent.innerHTML = `<div class="products-feed" id="searchResultsGrid" style="margin-bottom:10px;"></div>`;
             const resultsGrid = document.getElementById('searchResultsGrid');
             const fragment = document.createDocumentFragment();
             matched.forEach(item => fragment.appendChild(createProductCardElement(item)));
             resultsGrid.appendChild(fragment);
-            scheduleCenterProductZoom();
         }
         function renderSearchChipsPanel() {
             const recentHtml = recentSearches.length ? `<div class="search-section-block"><div class="search-section-head"><span class="search-section-title"><i class="ri-time-line"></i> সাম্প্রতিক সার্চ</span><button type="button" class="search-clear-history-btn" id="clearRecentSearchesBtn">সব মুছুন</button></div><div class="search-chips" id="recentSearchChips"></div></div>` : '';
@@ -1116,14 +1159,14 @@
             }
         }
         function openFullSearchPage() {
-            lastFocusedElement = document.activeElement; closeAllOverlays(false); clearCenterProductZoom();
+            lastFocusedElement = document.activeElement; closeAllOverlays(false);
             searchInput.value = ''; syncSearchClearState(); fullSearchPage.classList.add('open'); document.body.classList.add('search-page-open');
             const bodyScrollEl = document.querySelector('.full-search-body'); if (bodyScrollEl) bodyScrollEl.scrollTop = 0;
             renderSearchChipsPanel(); requestAnimationFrame(() => searchInput.focus());
         }
         function closeFullSearchPage(restoreFocus = true) {
-            hideMobileKeyboard(); clearCenterProductZoom(); searchInput.value = ''; syncSearchClearState();
-            fullSearchPage.classList.remove('open'); document.body.classList.remove('search-page-open'); scheduleCenterProductZoom();
+            hideMobileKeyboard(); searchInput.value = ''; syncSearchClearState();
+            fullSearchPage.classList.remove('open'); document.body.classList.remove('search-page-open');
             if (restoreFocus && lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
                 const target = lastFocusedElement; lastFocusedElement = null; requestAnimationFrame(() => target.focus());
             }
@@ -1139,54 +1182,149 @@
         function handleSearchSubmit(e) { e.preventDefault(); executeSearchStayOnPage(); }
         function clearSearchInput(e) { if (e) { e.preventDefault(); e.stopPropagation(); } searchInput.value = ''; syncSearchClearState(); renderSearchChipsPanel(); document.getElementById('searchClearBtn')?.blur(); searchInput.focus(); }
 
+        /* Fullscreen Blurred Product Viewer Logic */
+        const fsViewer = document.getElementById('fullscreenViewer');
+        const fsBlurBg = document.getElementById('fsBlurBg');
+        const fs3DCard = document.getElementById('fs3DCard');
+        const fsFrontImg = document.getElementById('fsFrontImg');
+        const fsBackImg = document.getElementById('fsBackImg');
+        const fsFrontBtn = document.getElementById('fsFrontBtn');
+        const fsBackBtn = document.getElementById('fsBackBtn');
+        const fsCloseBtn = document.getElementById('fsCloseBtn');
+
+        function setFullscreenSide(side) {
+            const isBack = side === 'back';
+            fs3DCard.classList.toggle('show-back', isBack);
+            fsFrontBtn.classList.toggle('active', !isBack);
+            fsFrontBtn.setAttribute('aria-pressed', String(!isBack));
+            fsBackBtn.classList.toggle('active', isBack);
+            fsBackBtn.setAttribute('aria-pressed', String(isBack));
+            const bgUrl = isBack ? fsActiveSlide.backImage : fsActiveSlide.frontImage;
+            fsBlurBg.style.backgroundImage = `url("${encodeURI(bgUrl).replace(/"/g, '%22')}")`;
+        }
+
+        function openFullscreenViewer(productId, selectedSlideIdx = null) {
+            const p = productsData.find(item => String(item.id) === String(productId));
+            if (!p) return;
+            const slides = getProductSlides(p);
+            const slideIdx = selectedSlideIdx !== null ? selectedSlideIdx : (activeCardSlideIndex[p.id] || 0);
+            const chosen = slides[slideIdx] || slides[0];
+            fsActiveSlide = {
+                frontImage: sanitizeUrl(chosen.frontImage, FALLBACK_IMAGE),
+                backImage: sanitizeUrl(chosen.backImage || chosen.frontImage, FALLBACK_IMAGE)
+            };
+            fsFrontImg.src = fsActiveSlide.frontImage;
+            fsBackImg.src = fsActiveSlide.backImage;
+            fsFrontImg.alt = p.title || 'Front';
+            fsBackImg.alt = p.title || 'Back';
+            setFullscreenSide('front');
+            lastFocusedElement = document.activeElement;
+            document.body.classList.add('fullscreen-open');
+            fsViewer.classList.add('open');
+            requestAnimationFrame(() => fsCloseBtn.focus());
+        }
+
+        function closeFullscreenViewer(restoreFocus = true) {
+            if (!fsViewer.classList.contains('open')) return;
+            fsViewer.classList.remove('open');
+            document.body.classList.remove('fullscreen-open');
+            if (restoreFocus && lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                const target = lastFocusedElement;
+                lastFocusedElement = null;
+                requestAnimationFrame(() => target.focus({ preventScroll: true }));
+            }
+        }
+
+        fsFrontBtn.addEventListener('click', () => setFullscreenSide('front'));
+        fsBackBtn.addEventListener('click', () => setFullscreenSide('back'));
+        fsCloseBtn.addEventListener('click', () => closeFullscreenViewer(true));
+        fsViewer.addEventListener('click', (e) => {
+            if (e.target === fsViewer || e.target.classList.contains('fullscreen-blur-tint') || e.target.classList.contains('fullscreen-stage-wrap')) {
+                closeFullscreenViewer(true);
+            }
+        });
+
         document.addEventListener('keydown', (e) => {
+            const fsOpen = fsViewer.classList.contains('open');
             const modalEl = document.getElementById('dynamicModal');
             const activeDrawer = Array.from(document.querySelectorAll('.side-drawer')).find(d => d.classList.contains('open'));
             const modalOpen = modalEl.classList.contains('open');
-            if (e.key === 'Escape') { if (modalOpen || activeDrawer) { closeAllOverlays(true); return; } if (fullSearchPage.classList.contains('open')) closeFullSearchPage(true); return; }
+            if (e.key === 'Escape') {
+                if (fsOpen) { closeFullscreenViewer(true); return; }
+                if (modalOpen || activeDrawer) { closeAllOverlays(true); return; }
+                if (fullSearchPage.classList.contains('open')) closeFullSearchPage(true);
+                return;
+            }
             if (e.key === 'Tab') {
-                if (modalOpen) trapFocusInContainer(e, modalEl);
+                if (fsOpen) trapFocusInContainer(e, fsViewer);
+                else if (modalOpen) trapFocusInContainer(e, modalEl);
                 else if (activeDrawer) trapFocusInContainer(e, activeDrawer);
                 else if (fullSearchPage.classList.contains('open')) trapFocusInContainer(e, fullSearchPage);
             }
         });
 
-        let currentHeroIdx = 0, heroAutoTimer = null;
+        let currentHeroIdx = 0, heroRafId = null, heroLastTime = 0, heroElapsedMs = 0;
+        const HERO_SLIDE_INTERVAL_MS = 4500;
         function resolveBannerImage(banner) { return sanitizeUrl(banner?.image || banner?.img || banner?.url || banner?.photo || "", ""); }
         function renderHeroBanners() {
             const track = document.getElementById('heroTrack'), dots = document.getElementById('heroDots');
             if (!track || !dots || !HERO_BANNERS.length) return;
-            track.innerHTML = HERO_BANNERS.map((banner, idx) => {
+            const frag = document.createDocumentFragment();
+            HERO_BANNERS.forEach((banner, idx) => {
                 const safeImg = resolveBannerImage(banner);
-                const bgImgHtml = safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(banner.title || `ব্যানার ${idx + 1}`)}" class="hero-slide-bg-img" loading="eager" decoding="async">` : '';
-                return `<div class="hero-slide">${bgImgHtml}<div class="hero-slide-content">${banner.tag ? `<span class="hero-tag"><i class="ri-sparkling-fill"></i> ${escapeHtml(banner.tag)}</span>` : ''}${idx === 0 ? `<h1>${escapeHtml(banner.title || '')}</h1>` : `<h2>${escapeHtml(banner.title || '')}</h2>`}${banner.subtitle ? `<p>${escapeHtml(banner.subtitle)}</p>` : ''}</div></div>`;
-            }).join('');
+                const slide = document.createElement('div');
+                slide.className = 'hero-slide';
+                slide.innerHTML = `${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(banner.title || `ব্যানার ${idx + 1}`)}" class="hero-slide-bg-img" loading="eager" decoding="async">` : ''}<div class="hero-slide-content">${banner.tag ? `<span class="hero-tag"><i class="ri-sparkling-fill"></i> ${escapeHtml(banner.tag)}</span>` : ''}${idx === 0 ? `<h1>${escapeHtml(banner.title || '')}</h1>` : `<h2>${escapeHtml(banner.title || '')}</h2>`}${banner.subtitle ? `<p>${escapeHtml(banner.subtitle)}</p>` : ''}</div>`;
+                frag.appendChild(slide);
+            });
+            track.innerHTML = '';
+            track.appendChild(frag);
             applyImageFallbacks(track);
             dots.innerHTML = '';
+            const dotBtns = [];
             HERO_BANNERS.forEach((_, idx) => {
                 const dotBtn = document.createElement('button');
                 dotBtn.type = 'button'; dotBtn.className = `hero-dot ${idx === 0 ? 'active' : ''}`;
                 dotBtn.setAttribute('aria-label', `ব্যানার ${idx + 1}`);
                 dotBtn.addEventListener('click', () => goToHeroSlide(idx));
                 dots.appendChild(dotBtn);
+                dotBtns.push(dotBtn);
             });
+            heroDotCache = dotBtns;
             currentHeroIdx = 0; updateHeroPosition(); startHeroAutoSlide();
         }
+        let heroDotCache = [];
         function updateHeroPosition() {
             const track = document.getElementById('heroTrack'); if (!track) return;
-            track.style.transform = `translateX(-${currentHeroIdx * 100}%)`;
-            document.querySelectorAll('.hero-dot').forEach((d, idx) => d.classList.toggle('active', idx === currentHeroIdx));
+            track.style.transform = `translate3d(-${currentHeroIdx * 100}%, 0, 0)`;
+            for (let i = 0; i < heroDotCache.length; i++) heroDotCache[i].classList.toggle('active', i === currentHeroIdx);
         }
-        function goToHeroSlide(idx) { if (!HERO_BANNERS.length) return; currentHeroIdx = (idx + HERO_BANNERS.length) % HERO_BANNERS.length; updateHeroPosition(); startHeroAutoSlide(); }
+        function goToHeroSlide(idx) { if (!HERO_BANNERS.length) return; currentHeroIdx = (idx + HERO_BANNERS.length) % HERO_BANNERS.length; heroElapsedMs = 0; updateHeroPosition(); }
+        function stopHeroAutoSlide() {
+            if (heroRafId !== null) { cancelAnimationFrame(heroRafId); heroRafId = null; }
+        }
         function startHeroAutoSlide() {
-            if (heroAutoTimer) clearInterval(heroAutoTimer);
+            stopHeroAutoSlide();
             if (HERO_BANNERS.length <= 1) return;
-            heroAutoTimer = setInterval(() => { currentHeroIdx = (currentHeroIdx + 1) % HERO_BANNERS.length; updateHeroPosition(); }, 4500);
+            heroLastTime = performance.now();
+            heroElapsedMs = 0;
+            function tick(now) {
+                const deltaTime = Math.min(200, Math.max(0, now - heroLastTime));
+                heroLastTime = now;
+                heroElapsedMs += deltaTime;
+                if (heroElapsedMs >= HERO_SLIDE_INTERVAL_MS) {
+                    heroElapsedMs = 0;
+                    currentHeroIdx = (currentHeroIdx + 1) % HERO_BANNERS.length;
+                    updateHeroPosition();
+                }
+                heroRafId = requestAnimationFrame(tick);
+            }
+            heroRafId = requestAnimationFrame(tick);
         }
         function initHeroSwipe() {
             const carousel = document.getElementById('heroCarousel'); if (!carousel) return;
             let touchStartX = 0, isSwiping = false;
-            carousel.addEventListener('pointerdown', (e) => { if (e.target.closest('.hero-dot')) return; touchStartX = e.clientX; isSwiping = true; if (heroAutoTimer) clearInterval(heroAutoTimer); });
+            carousel.addEventListener('pointerdown', (e) => { if (e.target.closest('.hero-dot')) return; touchStartX = e.clientX; isSwiping = true; stopHeroAutoSlide(); });
             carousel.addEventListener('pointerup', (e) => {
                 if (!isSwiping) return; isSwiping = false; const diffX = e.clientX - touchStartX;
                 if (Math.abs(diffX) > 42) { if (diffX < 0) goToHeroSlide(currentHeroIdx + 1); else goToHeroSlide(currentHeroIdx - 1); } else startHeroAutoSlide();
@@ -1213,14 +1351,14 @@
             const product = productsData.find(p => p.id === productId); if (!product) return;
             const isOutOfStock = Number(product.stock ?? 10) <= 0;
             const buyLabel = isOutOfStock ? getBtnText('outOfStock') : getBtnText('buyNow');
-            const escapedPid = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(productId)) : String(productId).replace(/"/g, '\"');
-            document.querySelectorAll(`.product-card[data-id="${escapedPid}"]`).forEach(card => {
-                const metaTop = card.querySelector('.product-meta-top');
+            const escapedPid = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(productId)) : String(productId).replace(/"/g, '"');
+            document.querySelectorAll(`.product-post-card[data-id="${escapedPid}"]`).forEach(card => {
+                const metaRow = card.querySelector('.product-post-meta');
                 const buyBtn = card.querySelector('.add-cart-btn');
-                if (metaTop) {
-                    let stockTag = metaTop.querySelector('.stock-tag');
+                if (metaRow) {
+                    let stockTag = metaRow.querySelector('.stock-tag');
                     if (isOutOfStock) {
-                        if (!stockTag) { stockTag = document.createElement('span'); stockTag.className = 'stock-tag out-of-stock'; stockTag.textContent = getBtnText('outOfStock'); metaTop.appendChild(stockTag); }
+                        if (!stockTag) { stockTag = document.createElement('span'); stockTag.className = 'stock-tag out-of-stock'; stockTag.textContent = getBtnText('outOfStock'); metaRow.appendChild(stockTag); }
                     } else if (stockTag) stockTag.remove();
                 }
                 if (buyBtn) { buyBtn.disabled = isOutOfStock; buyBtn.innerHTML = `<i class="ri-shopping-bag-line"></i> ${escapeHtml(buyLabel)}`; }
@@ -1229,10 +1367,18 @@
         function bindCardEvents(cardEl, product) {
             const track = cardEl.querySelector('.card-slider-track');
             if (track) track.addEventListener('scroll', () => handleCardSlideScroll(product.id, track, cardEl), { passive: true });
-            cardEl.querySelectorAll('.card-slide-item').forEach((slideEl, sIdx) => slideEl.addEventListener('click', () => openDetailModal(product.id, sIdx)));
+            cardEl.querySelectorAll('.card-slide-item').forEach((slideEl, sIdx) => slideEl.addEventListener('click', () => openFullscreenViewer(product.id, sIdx)));
             cardEl.querySelectorAll('.card-slide-dot').forEach((dotEl, sIdx) => dotEl.addEventListener('click', (e) => goToCardSlide(product.id, sIdx, e, cardEl)));
             cardEl.querySelector('.share-product-btn')?.addEventListener('click', (e) => { e.stopPropagation(); shareProductLink(product); });
             cardEl.querySelector('.add-cart-btn')?.addEventListener('click', () => addToCart(product.id));
+            const readMoreBtn = cardEl.querySelector('.product-read-more');
+            const descEl = cardEl.querySelector('.product-post-desc');
+            readMoreBtn?.addEventListener('click', () => {
+                const expanded = descEl.dataset.expanded === '1';
+                descEl.textContent = expanded ? descEl.dataset.short : descEl.dataset.full;
+                descEl.dataset.expanded = expanded ? '0' : '1';
+                readMoreBtn.textContent = expanded ? 'আরও পড়ুন' : 'কম দেখুন';
+            });
             applyImageFallbacks(cardEl);
         }
         function createProductCardElement(product) {
@@ -1242,27 +1388,47 @@
             const buyLabel = isOutOfStock ? getBtnText('outOfStock') : getBtnText('buyNow');
             const catLabel = resolveCategoryLabel(product);
             const catSlug = buildCategorySlug(catLabel);
+            const brandName = siteSettings.brandName || 'Eco Wisp';
+            const logoUrl = sanitizeUrl(siteSettings.logoUrl, '');
+            const fullDesc = String(product.desc || '').trim();
+            const isLongDesc = fullDesc.length > 130;
+            const shortDesc = isLongDesc ? fullDesc.slice(0, 130) + '...' : fullDesc;
             activeCardSlideIndex[product.id] = 0;
 
             const article = document.createElement('article');
-            article.className = 'product-card';
+            article.className = 'product-post-card';
             article.dataset.id = String(product.id);
             article.dataset.cat = catSlug;
             article.dataset.price = String(Number(product.price));
             article.innerHTML = `
-                ${product.badge ? `<span class="product-badge">${escapeHtml(product.badge)}</span>` : ''}
-                <button type="button" class="share-product-btn" title="পণ্যটি শেয়ার করুন" aria-label="${escapeHtml(product.title)} শেয়ার করুন"><i class="ri-share-forward-line"></i></button>
-                <div class="product-img-wrap ${product.isCutout ? 'cutout-mode' : ''}" style="--stage-bg: ${escapeHtml(stageBg)};">
-                    <div class="card-slider-track" data-product-id="${product.id}">
+                <div class="product-post-head">
+                    <div class="product-post-author">
+                        ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(brandName)}" class="product-post-avatar">` : `<div class="product-post-avatar">${escapeHtml(brandName.slice(0, 1))}</div>`}
+                        <div>
+                            <div class="product-post-brand"><span>${escapeHtml(brandName)}</span><i class="ri-verified-badge-fill"></i></div>
+                            <div class="product-post-meta">
+                                <span>${escapeHtml(catLabel)}</span>
+                                ${isOutOfStock ? `<span class="stock-tag out-of-stock">${escapeHtml(getBtnText('outOfStock'))}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    ${product.badge ? `<span class="product-badge-inline">${escapeHtml(product.badge)}</span>` : ''}
+                </div>
+                <h3 class="product-post-title">${escapeHtml(product.title)}</h3>
+                ${fullDesc ? `<p class="product-post-desc" data-full="${escapeHtml(fullDesc)}" data-short="${escapeHtml(shortDesc)}" data-expanded="0">${escapeHtml(isLongDesc ? shortDesc : fullDesc)}</p>${isLongDesc ? `<button type="button" class="product-read-more">আরও পড়ুন</button>` : ''}` : ''}
+                <div class="product-media-wrap ${product.isCutout ? 'cutout-mode' : ''}" style="--stage-bg: ${escapeHtml(stageBg)};">
+                    <div class="card-slider-track" data-product-id="${escapeHtml(product.id)}">
                         ${slides.map((s) => `<div class="card-slide-item"><img src="${escapeHtml(s.frontImage)}" alt="${escapeHtml(product.title)} - ${escapeHtml(s.designName)}" loading="lazy" decoding="async"></div>`).join('')}
                     </div>
-                    ${slides.length > 1 ? `<div class="card-slide-dots" id="card-dots-${product.id}">${slides.map((_, sIdx) => `<button type="button" class="card-slide-dot ${sIdx === 0 ? 'active' : ''}" aria-label="ডিজাইন ${sIdx + 1}"></button>`).join('')}</div>` : ''}
+                    ${slides.length > 1 ? `<div class="card-slide-dots">${slides.map((_, sIdx) => `<button type="button" class="card-slide-dot ${sIdx === 0 ? 'active' : ''}" aria-label="ডিজাইন ${sIdx + 1}"></button>`).join('')}</div>` : ''}
                 </div>
-                <div class="product-info">
-                    <div class="product-meta-top"><span class="product-cat">${escapeHtml(catLabel)}</span>${isOutOfStock ? `<span class="stock-tag out-of-stock">${escapeHtml(getBtnText('outOfStock'))}</span>` : ''}</div>
-                    <h3 class="product-title">${escapeHtml(product.title)}</h3>
-                    <div class="product-bottom">
-                        <div class="price-wrap"><span class="current-price">৳ ${Number(product.price).toLocaleString('bn-BD')}</span>${product.oldPrice ? `<span class="old-price">৳ ${Number(product.oldPrice).toLocaleString('bn-BD')}</span>` : ''}</div>
+                <div class="product-post-footer">
+                    <div class="price-wrap">
+                        <span class="current-price">৳ ${Number(product.price).toLocaleString('bn-BD')}</span>
+                        ${product.oldPrice ? `<span class="old-price">৳ ${Number(product.oldPrice).toLocaleString('bn-BD')}</span>` : ''}
+                    </div>
+                    <div class="post-card-actions">
+                        <button type="button" class="share-product-btn" title="পণ্যটি শেয়ার করুন" aria-label="${escapeHtml(product.title)} শেয়ার করুন"><i class="ri-share-forward-line"></i></button>
                         <button type="button" class="add-cart-btn" ${isOutOfStock ? 'disabled' : ''}><i class="ri-shopping-bag-line"></i> ${escapeHtml(buyLabel)}</button>
                     </div>
                 </div>
@@ -1286,11 +1452,48 @@
         }
         function renderAllProducts() {
             const grid = document.getElementById('productsGrid');
-            grid.innerHTML = `<div id="emptyStateMsg" style="display:none; grid-column:1/-1; text-align:center; padding:45px; color:var(--text-muted);">কোনো পণ্য পাওয়া যায়নি।</div>`;
+            grid.innerHTML = `<div id="emptyStateMsg" style="display:none; text-align:center; padding:45px; color:var(--text-muted);">কোনো পণ্য পাওয়া যায়নি।</div>`;
             const emptyMsg = document.getElementById('emptyStateMsg');
             const fragment = document.createDocumentFragment();
             productsData.forEach(product => fragment.appendChild(createProductCardElement(product)));
             grid.insertBefore(fragment, emptyMsg);
+        }
+
+        
+        const catalogWorkerBlob = new Blob([`
+            self.onmessage = function(e) {
+                const { type, products = [], query = '', category = 'all', maxPrice = Infinity } = e.data || {};
+                if (type === 'search') {
+                    const q = String(query || '').toLowerCase().trim();
+                    if (!q) { self.postMessage({ type: 'searchResult', ids: [] }); return; }
+                    const ids = [];
+                    for (let i = 0; i < products.length; i++) {
+                        const p = products[i];
+                        const hay = (p.title + ' ' + p.catLabel + ' ' + p.desc).toLowerCase();
+                        if (hay.includes(q)) ids.push(p.id);
+                    }
+                    self.postMessage({ type: 'searchResult', ids });
+                } else if (type === 'filter') {
+                    const visibleIds = [];
+                    for (let i = 0; i < products.length; i++) {
+                        const p = products[i];
+                        const okCat = category === 'all' || p.cat === category;
+                        const okPrice = Number(p.price || 0) <= Number(maxPrice);
+                        if (okCat && okPrice) visibleIds.push(p.id);
+                    }
+                    self.postMessage({ type: 'filterResult', visibleIds });
+                }
+            };
+        `], { type: 'application/javascript' });
+        const catalogWorker = typeof Worker !== 'undefined' ? new Worker(URL.createObjectURL(catalogWorkerBlob)) : null;
+        let pendingSearchCallback = null;
+        let pendingFilterCallback = null;
+        if (catalogWorker) {
+            catalogWorker.onmessage = (e) => {
+                const d = e.data || {};
+                if (d.type === 'searchResult' && pendingSearchCallback) { const cb = pendingSearchCallback; pendingSearchCallback = null; cb(d.ids); }
+                if (d.type === 'filterResult' && pendingFilterCallback) { const cb = pendingFilterCallback; pendingFilterCallback = null; cb(d.visibleIds); }
+            };
         }
 
         let filterRaf = null;
@@ -1298,16 +1501,30 @@
             const maxPrice = Number(document.getElementById('priceRange').value);
             if (filterRaf) cancelAnimationFrame(filterRaf);
             filterRaf = requestAnimationFrame(() => {
-                let visibleCount = 0;
-                document.getElementById('productsGrid').querySelectorAll('.product-card').forEach(card => {
-                    const matchesCat = currentCategory === 'all' || (card.dataset.cat || 'general') === currentCategory;
-                    const matchesPrice = Number(card.dataset.price || 0) <= maxPrice;
-                    if (matchesCat && matchesPrice) { if (card.style.display !== 'flex') card.style.display = 'flex'; visibleCount++; }
-                    else { if (card.style.display !== 'none') card.style.display = 'none'; }
-                });
-                const emptyMsg = document.getElementById('emptyStateMsg');
-                if (emptyMsg) emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
-                scheduleCenterProductZoom();
+                const grid = document.getElementById('productsGrid');
+                const cards = grid ? grid.querySelectorAll('.product-post-card') : [];
+                const applyVisibility = (allowedSet) => {
+                    let visibleCount = 0;
+                    for (let i = 0; i < cards.length; i++) {
+                        const card = cards[i];
+                        const show = allowedSet ? allowedSet.has(String(card.dataset.id)) : (
+                            (currentCategory === 'all' || (card.dataset.cat || 'general') === currentCategory) &&
+                            Number(card.dataset.price || 0) <= maxPrice
+                        );
+                        const nextDisplay = show ? 'flex' : 'none';
+                        if (card.style.display !== nextDisplay) card.style.display = nextDisplay;
+                        if (show) visibleCount++;
+                    }
+                    const emptyMsg = document.getElementById('emptyStateMsg');
+                    if (emptyMsg) emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+                };
+                if (catalogWorker && productsData.length > 20) {
+                    const compact = productsData.map(p => ({ id: String(p.id), cat: buildCategorySlug(resolveCategoryLabel(p)), price: Number(p.price || 0) }));
+                    pendingFilterCallback = (ids) => applyVisibility(new Set(ids));
+                    catalogWorker.postMessage({ type: 'filter', products: compact, category: currentCategory, maxPrice });
+                } else {
+                    applyVisibility(null);
+                }
             });
         }
         document.getElementById('priceRange').addEventListener('input', function () {
@@ -1326,91 +1543,7 @@
             filterProductsFast();
         }
 
-        let scrollZoomTimeout = null, currentZoomedCard = null;
-        function clearCenterProductZoom() { if (currentZoomedCard) { currentZoomedCard.classList.remove('scroll-center-zoom'); currentZoomedCard = null; } }
-        function applyCenterProductZoom() {
-            const modalOpen = document.getElementById('dynamicModal')?.classList.contains('open');
-            const drawerOpen = Array.from(document.querySelectorAll('.side-drawer')).some(d => d.classList.contains('open'));
-            if (modalOpen || drawerOpen) return;
-            const scope = fullSearchPage.classList.contains('open') ? document.getElementById('searchResultsGrid') : document.getElementById('productsGrid');
-            if (!scope) return;
-            const cards = Array.from(scope.querySelectorAll('.product-card')).filter(card => card.offsetParent !== null);
-            if (!cards.length) return;
-            const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
-            let closestCard = null, minDistance = Infinity;
-            cards.forEach(card => {
-                const rect = card.getBoundingClientRect();
-                if (rect.bottom <= 60 || rect.top >= window.innerHeight - 40) return;
-                const d = Math.hypot(rect.left + rect.width / 2 - cx, rect.top + rect.height / 2 - cy);
-                if (d < minDistance) { minDistance = d; closestCard = card; }
-            });
-            if (closestCard) {
-                if (currentZoomedCard && currentZoomedCard !== closestCard) currentZoomedCard.classList.remove('scroll-center-zoom');
-                closestCard.classList.add('scroll-center-zoom'); currentZoomedCard = closestCard;
-            }
-        }
-        function scheduleCenterProductZoom() { clearCenterProductZoom(); if (scrollZoomTimeout) clearTimeout(scrollZoomTimeout); scrollZoomTimeout = setTimeout(applyCenterProductZoom, 1000); }
-        window.addEventListener('scroll', scheduleCenterProductZoom, { passive: true });
-        document.querySelector('.full-search-body')?.addEventListener('scroll', scheduleCenterProductZoom, { passive: true });
-        window.addEventListener('resize', scheduleCenterProductZoom, { passive: true });
-
         function bindModalCloseButtons() { document.querySelectorAll('#modalContent .modal-close-btn').forEach(btn => btn.addEventListener('click', () => closeAllOverlays(true))); }
-        function setProduct3DSide(side) {
-            const targetSide = side === 'back' ? 'back' : 'front';
-            const card3d = document.getElementById('modal3DCard'), sideTag = document.getElementById('modal3DSideTag');
-            const frontBtn = document.getElementById('rotateFrontBtn'), backBtn = document.getElementById('rotateBackBtn');
-            if (card3d) card3d.classList.toggle('show-back', targetSide === 'back');
-            if (sideTag) sideTag.textContent = targetSide === 'back' ? `${getBtnText('backSide')} (3D)` : `${getBtnText('frontSide')} (3D)`;
-            if (frontBtn) { frontBtn.classList.toggle('active', targetSide === 'front'); frontBtn.setAttribute('aria-pressed', targetSide === 'front' ? 'true' : 'false'); }
-            if (backBtn) { backBtn.classList.toggle('active', targetSide === 'back'); backBtn.setAttribute('aria-pressed', targetSide === 'back' ? 'true' : 'false'); }
-        }
-        function openDetailModal(productId, selectedSlideIdx = null) {
-            const p = productsData.find(item => String(item.id) === String(productId)); if (!p) return;
-            const slides = getProductSlides(p);
-            const slideIdx = selectedSlideIdx !== null ? selectedSlideIdx : (activeCardSlideIndex[p.id] || 0);
-            const chosenSlide = slides[slideIdx] || slides[0];
-            const isOutOfStock = Number(p.stock ?? 10) <= 0;
-            const stageBg = sanitizeColor(p.stageBg, '#f1f5f9');
-            const frontLabel = getBtnText('frontSide'), backLabel = getBtnText('backSide');
-            const addBagLabel = isOutOfStock ? getBtnText('outOfStock') : getBtnText('addToBag');
-            document.getElementById('modalContent').innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                    <span class="product-cat">${escapeHtml(resolveCategoryLabel(p))}</span>
-                    <button type="button" class="modal-close-btn" style="font-size:1.5rem;" aria-label="বিস্তারিত বন্ধ করুন"><i class="ri-close-line"></i></button>
-                </div>
-                <div class="modal-grid">
-                    <div class="modal-viewer-col">
-                        <div class="modal-3d-stage ${p.isCutout ? 'cutout-mode' : ''}" style="--modal-stage-bg: ${escapeHtml(stageBg)};">
-                            <span class="modal-3d-side-tag" id="modal3DSideTag">${escapeHtml(frontLabel)} (3D)</span>
-                            <div class="modal-3d-card" id="modal3DCard">
-                                <div class="modal-3d-face front"><img src="${escapeHtml(chosenSlide.frontImage)}" alt="${escapeHtml(p.title)} - ফ্রন্ট সাইড"></div>
-                                <div class="modal-3d-face back"><img src="${escapeHtml(chosenSlide.backImage)}" alt="${escapeHtml(p.title)} - ব্যাক সাইড"></div>
-                            </div>
-                        </div>
-                        <div class="modal-3d-controls" role="group" aria-label="পণ্য ৩ডি ঘোরানোর বাটন">
-                            <button type="button" class="rotate-side-btn active" id="rotateFrontBtn" aria-pressed="true"><i class="ri-anticlockwise-2-line"></i><span>${escapeHtml(frontLabel)}</span></button>
-                            <button type="button" class="rotate-side-btn" id="rotateBackBtn" aria-pressed="false"><i class="ri-clockwise-2-line"></i><span>${escapeHtml(backLabel)}</span></button>
-                        </div>
-                    </div>
-                    <div>
-                        <h2 id="modalHeading" style="font-size:1.35rem; margin-bottom:8px;">${escapeHtml(p.title)}</h2>
-                        ${isOutOfStock ? `<div class="modal-stock-badge out"><i class="ri-close-circle-line"></i> <span>${escapeHtml(getBtnText('outOfStock'))}</span></div>` : ''}
-                        <div style="font-size:1.3rem; font-weight:800; color:var(--accent); margin-bottom:12px;">৳ ${Number(p.price).toLocaleString('bn-BD')}</div>
-                        <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:18px;">${escapeHtml(p.desc)}</p>
-                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                            <button type="button" class="btn-primary" style="flex:1; justify-content:center;" id="modalAddBtn" ${isOutOfStock ? 'disabled' : ''}><i class="ri-shopping-bag-line"></i> ${escapeHtml(addBagLabel)}</button>
-                            <button type="button" class="rotate-side-btn" style="padding:10px 16px;" id="modalShareBtn"><i class="ri-share-forward-line"></i><span>শেয়ার</span></button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            bindModalCloseButtons(); applyImageFallbacks(document.getElementById('modalContent'));
-            document.getElementById('rotateFrontBtn').addEventListener('click', () => setProduct3DSide('front'));
-            document.getElementById('rotateBackBtn').addEventListener('click', () => setProduct3DSide('back'));
-            document.getElementById('modalShareBtn').addEventListener('click', () => shareProductLink(p));
-            document.getElementById('modalAddBtn').addEventListener('click', () => { if (isOutOfStock) return; addToCart(p.id, slideIdx); closeAllOverlays(true); });
-            openModal();
-        }
         function openContactModal() {
             const safeWa = sanitizeUrl(siteSettings.whatsappUrl, DEFAULT_WHATSAPP_REDIRECT);
             const phoneVal = String(siteSettings.phone || '').trim();
@@ -1458,7 +1591,7 @@
             if (cart[index].qty <= 0) cart.splice(index, 1);
             saveAndUpdateCart();
         }
-        function saveAndUpdateCart() { safeWriteStorage('aurelia_pro_cart', cart); updateCartUI(); }
+        function saveAndUpdateCart() { writeCustomerCart(cart); updateCartUI(); }
         function updateCartUI() {
             syncCartPricesFromCatalog();
             const totalItems = cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
@@ -1519,8 +1652,7 @@
                     <div class="form-group">
                         <label for="custPayment">পেমেন্ট মেথড</label>
                         <select id="custPayment">
-                            <option value="প্রথমে অর্ধেক, বাকি অর্ধেক ডেলিভারি দেয়ার পর">প্রথমে অর্ধেক (${escapeHtml(halfText)}), বাকি অর্ধেক ডেলিভারি দেয়ার পর</option>
-                            <option value="বিকাশ">বিকাশ (সম্পূর্ণ পেমেন্ট)</option>
+                            <option value="বিকাশ ডেলিভারি">বিকাশ ডেলিভারি</option>
                         </select>
                     </div>
                     <div style="background:var(--bg-muted); padding:10px 12px; border-radius:10px; font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;">
@@ -1543,7 +1675,6 @@
             const separator = safeBase.includes('?') ? '&' : '?';
             return `${safeBase}${separator}text=${encodeURIComponent(messageText)}`;
         }
-
 
         function normalizeBdPhone(rawPhone) {
             const bnMap = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
@@ -1607,7 +1738,8 @@
             });
 
             const orderRecord = {
-                orderId, createdAt: new Date().toISOString(), status: 'Pending',
+                orderId, createdAt: new Date().toISOString(),
+                customerSessionId: CUSTOMER_SESSION_ID,
                 customer: { name, phone, division, upazila, address },
                 paymentMethod: payment, items: orderedItems,
                 subtotal, shipping, total: totalAmount
@@ -1629,12 +1761,6 @@
                 }
             });
             savePersistedStock();
-
-            pushOrderHistoryFIFO({
-                orderId, status: 'Pending', total: totalAmount, paymentMethod: payment,
-                items: orderedItems.map(i => ({ title: i.title, qty: i.qty })),
-                createdAt: orderRecord.createdAt
-            });
 
             const itemsSummary = orderedItems.map((i, idx) => `${idx + 1}. ${i.title} (${i.variant}) × ${i.qty} = ৳ ${i.lineTotal.toLocaleString('bn-BD')}`).join('\n');
             const whatsappMessage =
@@ -1658,19 +1784,17 @@ ${itemsSummary}
             const targetWhatsappUrl = buildWhatsAppOrderUrl(siteSettings.whatsappUrl, whatsappMessage);
             cart = []; saveAndUpdateCart(); orderedProductIds.forEach(syncProductCardStockUI);
             closeAllOverlays(false);
-            setActiveBottomNav('home');
             showToast("অর্ডার কনফার্ম হয়েছে, WhatsApp-এ যাওয়া হচ্ছে...");
             setTimeout(() => { window.location.href = targetWhatsappUrl; }, 500);
         }
 
         function openDrawer(drawerId) {
-            hideMobileKeyboard(); lastFocusedElement = document.activeElement; closeAllOverlays(false); clearCenterProductZoom();
-            savedScrollY = window.scrollY;
+            hideMobileKeyboard(); lastFocusedElement = document.activeElement; closeAllOverlays(false);
             const drawer = document.getElementById(drawerId); drawer.classList.add('open'); document.getElementById('backdrop').classList.add('open');
             requestAnimationFrame(() => drawer.querySelector('.close-overlay-btn')?.focus());
         }
         function openModal() {
-            hideMobileKeyboard(); clearCenterProductZoom();
+            hideMobileKeyboard();
             if (!document.getElementById('dynamicModal').classList.contains('open')) lastFocusedElement = lastFocusedElement || document.activeElement;
             const modal = document.getElementById('dynamicModal'); modal.classList.add('open'); document.getElementById('backdrop').classList.add('open');
             requestAnimationFrame(() => modal.querySelector('.modal-close-btn')?.focus());
@@ -1679,8 +1803,6 @@ ${itemsSummary}
             document.querySelectorAll('.side-drawer').forEach(d => d.classList.remove('open'));
             document.getElementById('dynamicModal').classList.remove('open');
             document.getElementById('backdrop').classList.remove('open');
-            // Always return active bottom nav highlight to Home when closing drawers/overlays
-            setActiveBottomNav('home');
             if (restoreFocus && lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
                 const target = lastFocusedElement; lastFocusedElement = null;
                 requestAnimationFrame(() => target.focus({ preventScroll: true }));
@@ -1713,218 +1835,9 @@ ${itemsSummary}
             if (!changedKey || changedKey === 'aurelia_pro_products' || changedKey === 'aurelia_pro_stock') {
                 loadProductsCatalog(); syncCartPricesFromCatalog(); renderCategoryFilterTabsAndFooter(); renderAllProducts(); syncPriceSliderBounds(); filterProductsFast(); updateCartUI(); openSharedProductFromUrl(true);
             }
-            if (!changedKey || changedKey === 'aurelia_pro_cart') {
-                cart = safeReadStorage('aurelia_pro_cart', []); updateCartUI();
-            }
-            if (!changedKey || changedKey === POSTS_STORAGE_KEY) {
-                renderStorePosts();
-            }
+            if (changedKey === CART_STORAGE_KEY) { cart = readCustomerCart(); updateCartUI(); }
         }
         window.addEventListener('storage', (e) => syncLiveChangesFromAdmin(e.key));
-
-        loadAdminManagedConfig(); loadProductsCatalog(); renderCategoryFilterTabsAndFooter(); renderHeroBanners(); initHeroSwipe(); renderAllProducts(); syncPriceSliderBounds(); updateCartUI(); scheduleCenterProductZoom();
-        document.getElementById('clearHistoryBtn')?.addEventListener('click', () => { safeWriteStorage(HISTORY_STORAGE_KEY, []); renderTokenAndHistoryUI(); showToast("অর্ডার হিস্ট্রি মুছে ফেলা হয়েছে"); });
-
-        const DEFAULT_POSTS = [{ id: "post-1", author: "Eco Wisp", status: "published", timeLabel: "3 hours ago", text: "নতুন হ্যান্ডমেড পণ্য ও স্টাইলিং নিয়ে আমাদের নতুন আপডেট! আপনাদের কেমন লাগলো জানাবেন।", image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1000&q=80", caption: "Eco Wisp Editorial Showcase", taggedProductId: "", taggedProductTitle: "Hand Made Book / Custom T-shirt", likes: 124, dislikes: 2 }];
-        function getStorePosts() {
-            const saved = safeReadStorage(POSTS_STORAGE_KEY, null);
-            const list = Array.isArray(saved) && saved.length ? saved : DEFAULT_POSTS;
-            return list.filter(p => (p.status || 'published') !== 'draft');
-        }
-        function getPostBodyText(post) {
-            const parts = [];
-            if (post.title) parts.push(String(post.title).trim());
-            const body = String(post.text || post.content || post.excerpt || '').trim();
-            if (body && body !== String(post.title || '').trim()) parts.push(body);
-            return parts.join('\n\n');
-        }
-        function buildPostShareUrl(postId) {
-            const url = new URL(window.location.href);
-            url.search = '';
-            url.searchParams.set('post', String(postId).trim());
-            url.hash = 'postsFeedSection';
-            return url.toString();
-        }
-        function scrollToSharedPostIfAny() {
-            const params = new URLSearchParams(window.location.search);
-            const rawPostId = params.get('post');
-            if (!rawPostId) return;
-            const escaped = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(rawPostId)) : String(rawPostId).replace(/"/g, '\"');
-            const card = document.querySelector(`.post-card[data-post-id="${escaped}"]`);
-            if (card) {
-                card.classList.add('shared-highlight');
-                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                setTimeout(() => card.classList.remove('shared-highlight'), 2800);
-            }
-        }
-        async function syncPostReactionToFirestore(postId, deltaLike, deltaDislike) {
-            try {
-                const postRef = doc(db, "posts", String(postId));
-                await runTransaction(db, async (tx) => {
-                    const snap = await tx.get(postRef);
-                    if (!snap.exists()) return;
-                    const data = snap.data() || {};
-                    const nextLikes = Math.max(0, Number(data.likes || 0) + deltaLike);
-                    const nextDislikes = Math.max(0, Number(data.dislikes || 0) + deltaDislike);
-                    tx.update(postRef, { likes: nextLikes, dislikes: nextDislikes });
-                });
-            } catch (_) {
-                try {
-                    await updateDoc(doc(db, "posts", String(postId)), {
-                        likes: increment(deltaLike),
-                        dislikes: increment(deltaDislike)
-                    });
-                } catch (_) {}
-            }
-        }
-
-        function renderStorePosts() {
-            const listEl = document.getElementById('postsFeedList'); if (!listEl) return;
-            const posts = getStorePosts(); const reactions = safeReadStorage(POST_REACTIONS_KEY, {});
-            listEl.innerHTML = posts.map(post => {
-                const pid = String(post.id), myReact = reactions[pid] || '';
-                const baseLikes = Math.max(0, Number(post.likes || 0));
-                const baseDislikes = Math.max(0, Number(post.dislikes || 0));
-                const fullText = getPostBodyText(post), isLong = fullText.length > 130, shortText = isLong ? fullText.slice(0, 130) + '...' : fullText;
-                const safeImg = sanitizeUrl(post.image || '', ''), taggedTitle = String(post.taggedProductTitle || post.category || '').trim(), taggedId = String(post.taggedProductId || '').trim(), logoUrl = sanitizeUrl(siteSettings.logoUrl, '');
-                const captionText = String(post.caption || post.category || '').trim();
-                return `
-                    <article class="post-card" data-post-id="${escapeHtml(pid)}">
-                        <div class="post-author-row">
-                            ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(post.author || siteSettings.brandName)}" class="post-avatar">` : `<div class="post-avatar">${escapeHtml((post.author || siteSettings.brandName || 'E').slice(0, 1))}</div>`}
-                            <div><div class="post-author-name"><span>${escapeHtml(post.author || siteSettings.brandName || 'Eco Wisp')}</span><i class="ri-verified-badge-fill"></i></div></div>
-                        </div>
-                        <div class="post-text" data-full="${escapeHtml(fullText)}" data-short="${escapeHtml(shortText)}" data-expanded="0">${escapeHtml(isLong ? shortText : fullText)}</div>
-                        ${isLong ? `<button type="button" class="post-read-more">Read more</button>` : ''}
-                        ${safeImg ? `<div class="post-media-wrap"><img src="${escapeHtml(safeImg)}" alt="${escapeHtml(captionText || post.author || 'Post')}" loading="lazy">${captionText ? `<div class="post-media-caption">${escapeHtml(captionText)}</div>` : ''}</div>` : ''}
-                        <div class="post-actions-row">
-                            <button type="button" class="post-action-btn post-like-btn ${myReact === 'like' ? 'active' : ''}"><i class="ri-thumb-up-${myReact === 'like' ? 'fill' : 'line'}"></i><span>${baseLikes}</span></button>
-                            <button type="button" class="post-action-btn post-dislike-btn ${myReact === 'dislike' ? 'active' : ''}"><i class="ri-thumb-down-${myReact === 'dislike' ? 'fill' : 'line'}"></i><span>${baseDislikes}</span></button>
-                            <button type="button" class="post-action-btn post-share-btn" aria-label="Share post"><i class="ri-share-forward-line"></i></button>
-                        </div>
-                        ${taggedTitle ? `<button type="button" class="post-tagged-pill" data-tagged-id="${escapeHtml(taggedId)}" data-tagged-title="${escapeHtml(taggedTitle)}"><i class="ri-shopping-bag-line"></i><span>Product Tagged: ${escapeHtml(taggedTitle)}</span></button>` : ''}
-                    </article>
-                `;
-            }).join('');
-            listEl.querySelectorAll('.post-card').forEach(card => {
-                const pid = card.dataset.postId;
-                const postObj = posts.find(p => String(p.id) === String(pid)) || {};
-                const readMoreBtn = card.querySelector('.post-read-more'), textEl = card.querySelector('.post-text');
-                readMoreBtn?.addEventListener('click', () => {
-                    const expanded = textEl.dataset.expanded === '1';
-                    textEl.textContent = expanded ? textEl.dataset.short : textEl.dataset.full;
-                    textEl.dataset.expanded = expanded ? '0' : '1'; readMoreBtn.textContent = expanded ? 'Read more' : 'Show less';
-                });
-                const toggleReact = async (type) => {
-                    const cur = safeReadStorage(POST_REACTIONS_KEY, {});
-                    const prevReact = cur[pid] || '';
-                    const nextReact = prevReact === type ? '' : type;
-                    cur[pid] = nextReact;
-                    safeWriteStorage(POST_REACTIONS_KEY, cur);
-
-                    let dLike = 0, dDislike = 0;
-                    if (prevReact === 'like') dLike -= 1;
-                    if (prevReact === 'dislike') dDislike -= 1;
-                    if (nextReact === 'like') dLike += 1;
-                    if (nextReact === 'dislike') dDislike += 1;
-
-                    const allCached = safeReadStorage(POSTS_STORAGE_KEY, posts);
-                    const updatedCached = (Array.isArray(allCached) ? allCached : posts).map(item => {
-                        if (String(item.id) !== String(pid)) return item;
-                        return {
-                            ...item,
-                            likes: Math.max(0, Number(item.likes || 0) + dLike),
-                            dislikes: Math.max(0, Number(item.dislikes || 0) + dDislike)
-                        };
-                    });
-                    safeWriteStorage(POSTS_STORAGE_KEY, updatedCached);
-                    const latestPost = updatedCached.find(item => String(item.id) === String(pid)) || postObj;
-
-                    const likeBtn = card.querySelector('.post-like-btn');
-                    const dislikeBtn = card.querySelector('.post-dislike-btn');
-                    if (likeBtn) {
-                        likeBtn.classList.toggle('active', nextReact === 'like');
-                        likeBtn.innerHTML = `<i class="ri-thumb-up-${nextReact === 'like' ? 'fill' : 'line'}"></i><span>${Math.max(0, Number(latestPost.likes || 0))}</span>`;
-                    }
-                    if (dislikeBtn) {
-                        dislikeBtn.classList.toggle('active', nextReact === 'dislike');
-                        dislikeBtn.innerHTML = `<i class="ri-thumb-down-${nextReact === 'dislike' ? 'fill' : 'line'}"></i><span>${Math.max(0, Number(latestPost.dislikes || 0))}</span>`;
-                    }
-                    if (dLike !== 0 || dDislike !== 0) {
-                        await syncPostReactionToFirestore(pid, dLike, dDislike);
-                    }
-                };
-                card.querySelector('.post-like-btn')?.addEventListener('click', () => toggleReact('like'));
-                card.querySelector('.post-dislike-btn')?.addEventListener('click', () => toggleReact('dislike'));
-                card.querySelector('.post-share-btn')?.addEventListener('click', async () => {
-                    const shareUrl = buildPostShareUrl(pid);
-                    const shareTitle = `${postObj.title || siteSettings.brandName || 'Eco Wisp'}`;
-                    const shareText = (postObj.excerpt || postObj.text || postObj.content || '').toString().slice(0, 140);
-                    try {
-                        if (navigator.share) { await navigator.share({ title: shareTitle, text: shareText, url: shareUrl }); showToast("Post link shared"); return; }
-                    } catch (err) { if (err && err.name === 'AbortError') return; }
-                    try {
-                        if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(shareUrl); showToast("Post link copied"); return; }
-                    } catch (_) {}
-                    const tempInput = document.createElement('input');
-                    tempInput.value = shareUrl;
-                    document.body.appendChild(tempInput);
-                    tempInput.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(tempInput);
-                    showToast("Post link copied");
-                });
-                card.querySelector('.post-tagged-pill')?.addEventListener('click', (e) => {
-                    const tid = String(e.currentTarget.dataset.taggedId || '').trim();
-                    const ttitle = String(e.currentTarget.dataset.taggedTitle || '').trim().toLowerCase();
-                    let matched = null;
-                    if (tid) matched = productsData.find(p => String(p.id).trim() === tid);
-                    if (!matched && ttitle) matched = productsData.find(p => String(p.title || '').trim().toLowerCase() === ttitle);
-                    if (!matched) return;
-                    currentCategory = 'all';
-                    document.querySelectorAll('.filter-btn').forEach(btn => {
-                        const isAll = btn.dataset.cat === 'all';
-                        btn.classList.toggle('active', isAll);
-                        btn.setAttribute('aria-pressed', isAll ? 'true' : 'false');
-                    });
-                    const slider = document.getElementById('priceRange');
-                    const prodPrice = Number(matched.price || 0);
-                    if (slider && prodPrice > Number(slider.value)) {
-                        slider.value = prodPrice;
-                        document.getElementById('priceRangeVal').innerText = `৳ ${Number(slider.value).toLocaleString('bn-BD')}`;
-                        updateSliderFill(slider);
-                    }
-                    filterProductsFast();
-                    setTimeout(() => {
-                        const escapedId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(matched.id)) : String(matched.id).replace(/"/g, '\"');
-                        const cardEl = document.querySelector(`.product-card[data-id="${escapedId}"]`);
-                        if (cardEl) {
-                            cardEl.classList.add('shared-highlight');
-                            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                            setTimeout(() => cardEl.classList.remove('shared-highlight'), 2800);
-                        }
-                    }, 120);
-                });
-            });
-            applyImageFallbacks(listEl);
-        }
-
-        async function hydratePostsFromFirestore() {
-            try {
-                const snap = await getDocs(collection(db, "posts"));
-                if (!snap.empty) {
-                    const cloudPosts = [];
-                    snap.forEach(d => cloudPosts.push({ id: d.id, ...d.data() }));
-                    cloudPosts.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-                    safeWriteStorage(POSTS_STORAGE_KEY, cloudPosts);
-                    renderStorePosts();
-                    scrollToSharedPostIfAny();
-                } else {
-                    safeWriteStorage(POSTS_STORAGE_KEY, []);
-                    renderStorePosts();
-                }
-            } catch (_) {}
-        }
 
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', (e) => {
@@ -1938,7 +1851,8 @@ ${itemsSummary}
             });
         });
 
-        renderStorePosts(); scrollToSharedPostIfAny(); hydratePostsFromFirestore(); renderTokenAndHistoryUI(); syncHistoryStatusesFromFirestore(); openSharedProductFromUrl(); hydrateFromFirestoreIfAvailable();
+        try { localStorage.removeItem('aurelia_pro_cart'); localStorage.removeItem('aurelia_recent_searches'); } catch (_) {}
+        loadAdminManagedConfig(); loadProductsCatalog(); renderCategoryFilterTabsAndFooter(); renderHeroBanners(); initHeroSwipe(); renderAllProducts(); syncPriceSliderBounds(); updateCartUI(); openSharedProductFromUrl(); hydrateFromFirestoreIfAvailable();
     </script>
 </body>
 </html>
