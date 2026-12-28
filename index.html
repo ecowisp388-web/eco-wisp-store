@@ -190,7 +190,6 @@
         .order-items-table th, .order-items-table td { padding: 9px 10px; border-bottom: 1px solid var(--border-color); text-align: left; }
         .order-items-table th { background: var(--bg-muted); color: var(--text-muted); font-size: 0.78rem; }
         .order-card-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 10px; }
-        .status-select { padding: 6px 10px; border: 1.5px solid var(--border-color); border-radius: 8px; background: var(--bg-muted); font-size: 0.82rem; font-weight: 700; color: var(--text-main); }
 
         .toast {
             position: fixed; bottom: 22px; right: 22px; background: #0f172a; color: #fff;
@@ -269,12 +268,11 @@
                 <button type="button" class="nav-item" data-tab="orders"><i class="ri-file-list-3-line"></i><span>অর্ডারসমূহ</span><span class="nav-badge" id="navOrdersBadge">0</span></button>
                 <button type="button" class="nav-item" data-tab="banners"><i class="ri-image-2-line"></i><span>হিরো ব্যানার</span></button>
                 <button type="button" class="nav-item" data-tab="products"><i class="ri-shopping-bag-3-line"></i><span>পণ্য ও ক্যাটাগরি</span></button>
-                <button type="button" class="nav-item" data-tab="posts"><i class="ri-article-line"></i><span>পোস্টসমূহ</span><span class="nav-badge" id="navPostsBadge">0</span></button>
                 <button type="button" class="nav-item" data-tab="texts"><i class="ri-text"></i><span>লোগো, বাটন ও লেখা</span></button>
             </nav>
 
             <div class="sidebar-foot">
-                <a href="index_2.html" data-shop-link="1" class="sidebar-link"><i class="ri-external-link-line"></i><span>লাইভ ওয়েবসাইট দেখুন</span></a>
+                <a href="index.html" data-shop-link="1" class="sidebar-link"><i class="ri-external-link-line"></i><span>লাইভ ওয়েবসাইট দেখুন</span></a>
                 <button type="button" class="btn btn-secondary btn-sm" id="logoutAdminBtn"><i class="ri-logout-box-r-line"></i><span>লগআউট করুন</span></button>
             </div>
         </aside>
@@ -291,7 +289,7 @@
                 <div class="topbar-actions">
                     <span class="cloud-status-pill" id="cloudSyncBadge" title="Sync Active"><i class="ri-checkbox-circle-line"></i> Sync Ready</span>
                     <button type="button" class="btn btn-secondary btn-sm" id="refreshOrdersTopBtn"><i class="ri-refresh-line"></i><span>অর্ডার রিফ্রেশ</span></button>
-                    <a href="index_2.html" data-shop-link="1" class="btn btn-secondary btn-sm"><i class="ri-store-2-line"></i><span>শপ দেখুন</span></a>
+                    <a href="index.html" data-shop-link="1" class="btn btn-secondary btn-sm"><i class="ri-store-2-line"></i><span>শপ দেখুন</span></a>
                 </div>
             </header>
 
@@ -302,7 +300,6 @@
                         <div class="stat-card"><div><div class="stat-label">মোট বিক্রয়</div><div class="stat-value" id="statRevenue" style="color:var(--success);">৳ 0</div></div><div class="stat-icon"><i class="ri-money-dollar-circle-line"></i></div></div>
                         <div class="stat-card"><div><div class="stat-label">মোট অর্ডার</div><div class="stat-value" id="statOrders" style="color:var(--accent);">0</div></div><div class="stat-icon"><i class="ri-file-list-3-line"></i></div></div>
                         <div class="stat-card"><div><div class="stat-label">মোট পণ্য</div><div class="stat-value" id="statProducts">0</div></div><div class="stat-icon"><i class="ri-box-3-line"></i></div></div>
-                        <div class="stat-card"><div><div class="stat-label">মোট পোস্ট</div><div class="stat-value" id="statPosts">0</div></div><div class="stat-icon"><i class="ri-article-line"></i></div></div>
                         <div class="stat-card"><div><div class="stat-label">হিরো ব্যানার</div><div class="stat-value" id="statBanners">0</div></div><div class="stat-icon"><i class="ri-slideshow-line"></i></div></div>
                         <div class="stat-card"><div><div class="stat-label">মোট স্টক ইউনিট</div><div class="stat-value" id="statStock">0</div></div><div class="stat-icon"><i class="ri-stack-line"></i></div></div>
                         <div class="stat-card"><div><div class="stat-label">স্টক শেষ পণ্য</div><div class="stat-value" id="statOutStock" style="color:var(--danger);">0</div></div><div class="stat-icon"><i class="ri-alert-line"></i></div></div>
@@ -313,7 +310,6 @@
                             <button type="button" class="btn btn-primary" data-jump-tab="orders"><i class="ri-shopping-bag-3-line"></i> কাস্টমার অর্ডারসমূহ দেখুন</button>
                             <button type="button" class="btn btn-secondary" data-jump-tab="banners"><i class="ri-image-add-line"></i> ব্যানার লিংক / আপলোড করুন</button>
                             <button type="button" class="btn btn-secondary" data-jump-tab="products"><i class="ri-add-circle-line"></i> পণ্য ও ক্যাটাগরি ম্যানেজ করুন</button>
-                            <button type="button" class="btn btn-secondary" data-jump-tab="posts"><i class="ri-article-line"></i> পোস্ট তৈরি ও ম্যানেজ করুন</button>
                             <button type="button" class="btn btn-secondary" data-jump-tab="texts"><i class="ri-edit-2-line"></i> লোগো, বাটন ও লেখা এডিট করুন</button>
                         </div>
                     </div>
@@ -418,47 +414,7 @@
                     </div>
                 </section>
 
-                <!-- TAB 5: POSTS -->
-                <section class="tab-panel" id="tab-posts">
-                    <div class="card">
-                        <div class="card-head">
-                            <h2><i class="ri-article-line"></i> <span id="postFormHeading">নতুন পোস্ট লিখুন</span></h2>
-                            <button type="button" class="btn btn-secondary btn-sm" id="cancelPostEditBtn" style="display:none;">বাতিল করুন</button>
-                        </div>
-                        <form id="postForm">
-                            <input type="hidden" id="editPostId">
-                            <div class="form-grid-2">
-                                <div class="field"><label for="postTitle">পোস্টের শিরোনাম *</label><input type="text" id="postTitle" required placeholder="পোস্টের শিরোনাম লিখুন"></div>
-                                <div class="field"><label for="postCategory">ক্যাটাগরি / ট্যাগ</label><input type="text" id="postCategory" placeholder="যেমন: আপডেট, গাইড, অফার"></div>
-                            </div>
-                            <div class="form-grid-2">
-                                <div class="field"><label for="postStatus">স্ট্যাটাস</label><select id="postStatus"><option value="published">Published (প্রকাশিত)</option><option value="draft">Draft (ড্রাফট)</option></select></div>
-                                <div class="field">
-                                    <label for="postImageUrl">কভার ছবির লিংক (URL) অথবা ছবি বাছাই</label>
-                                    <div class="url-upload-row">
-                                        <input type="url" id="postImageUrl" placeholder="https://example.com/post.jpg">
-                                        <button type="button" class="btn btn-secondary btn-sm upload-file-trigger" data-upload-target="post"><i class="ri-upload-cloud-2-line"></i> ছবি বাছাই</button>
-                                    </div>
-                                    <div class="preview-row"><img id="postPreviewThumb" class="img-preview-mini" alt="পোস্ট প্রিভিউ"><span class="upload-status-text" id="postUploadStatus"></span></div>
-                                </div>
-                            </div>
-                            <div class="field"><label for="postExcerpt">সংক্ষিপ্ত সারসংক্ষেপ (ঐচ্ছিক)</label><input type="text" id="postExcerpt" placeholder="কার্ডে দেখানোর জন্য ছোট ১-২ লাইনের লেখা"></div>
-                            <div class="field"><label for="postContent">পোস্টের বিস্তারিত লেখা *</label><textarea id="postContent" required placeholder="কাস্টমার ওয়েবসাইটে দেখানোর জন্য পোস্টের বিস্তারিত লিখুন..."></textarea></div>
-                            <button type="submit" class="btn btn-primary" id="savePostBtn"><i class="ri-send-plane-line"></i> পোস্ট সেভ ও সিঙ্ক করুন</button>
-                        </form>
-                    </div>
-                    <div class="card">
-                        <div class="card-head"><h2><i class="ri-newspaper-line"></i> প্রকাশিত ও সংরক্ষিত পোস্টসমূহ</h2></div>
-                        <div class="table-wrap">
-                            <table class="data-table">
-                                <thead><tr><th>ছবি</th><th>শিরোনাম ও সংক্ষিপ্ত বিবরণ</th><th>ক্যাটাগরি</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead>
-                                <tbody id="postsTableBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- TAB 6: TEXTS -->
+                <!-- TAB 5: TEXTS -->
                 <section class="tab-panel" id="tab-texts">
                     <form id="siteTextsForm">
                         <div class="card">
@@ -483,8 +439,8 @@
                                 <div class="field"><label for="btnTxtBuyNow">কার্ডের 'কিনুন' বাটন</label><input type="text" id="btnTxtBuyNow"></div>
                                 <div class="field"><label for="btnTxtOutOfStock">স্টক শেষ বাটন/ট্যাগ</label><input type="text" id="btnTxtOutOfStock"></div>
                                 <div class="field"><label for="btnTxtAddToBag">'ব্যাগে যোগ করুন' বাটন</label><input type="text" id="btnTxtAddToBag"></div>
-                                <div class="field"><label for="btnTxtFrontSide">৩ডি 'ফ্রন্ট সাইড' বাটন</label><input type="text" id="btnTxtFrontSide"></div>
-                                <div class="field"><label for="btnTxtBackSide">৩ডি 'ব্যাক সাইড' বাটন</label><input type="text" id="btnTxtBackSide"></div>
+                                <div class="field"><label for="btnTxtFrontSide">ফুলস্ক্রিন 'FRONT' বাটন</label><input type="text" id="btnTxtFrontSide"></div>
+                                <div class="field"><label for="btnTxtBackSide">ফুলস্ক্রিন 'BACK' বাটন</label><input type="text" id="btnTxtBackSide"></div>
                                 <div class="field"><label for="btnTxtCheckout">'চেকআউট সম্পন্ন করুন' বাটন</label><input type="text" id="btnTxtCheckout"></div>
                                 <div class="field"><label for="btnTxtConfirmOrder">'অর্ডার কনফার্ম করুন' বাটন</label><input type="text" id="btnTxtConfirmOrder"></div>
                                 <div class="field"><label for="btnTxtWhatsapp">WhatsApp বাটন লেখা</label><input type="text" id="btnTxtWhatsapp"></div>
@@ -542,7 +498,6 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // Always require fresh login on page open/refresh (no persistent session leak)
         setPersistence(auth, inMemoryPersistence).catch(() => {});
 
         const authGateEl = document.getElementById("adminAuthGate");
@@ -561,12 +516,8 @@
             if (loginFormEl) loginFormEl.reset();
         }
 
-        // Strict Firebase Auth + admins/{uid} verification
         onAuthStateChanged(auth, async (user) => {
-            if (!user) {
-                lockAdminUI();
-                return;
-            }
+            if (!user) { lockAdminUI(); return; }
             try {
                 const roleSnap = await getDoc(doc(db, "admins", user.uid));
                 if (roleSnap.exists() && roleSnap.data()?.active === true) {
@@ -648,13 +599,12 @@
             stock: 'aurelia_pro_stock',
             banners: 'aurelia_pro_banners',
             settings: 'aurelia_pro_settings',
-            orders: 'aurelia_pro_orders',
-            posts: 'eco_wisp_store_posts'
+            orders: 'aurelia_pro_orders'
         };
 
         const DEFAULT_CATEGORY_LABELS = { electronics: 'ইলেকট্রনিক্স', fashion: 'ফ্যাশন', accessories: 'অ্যাক্সেসরিজ' };
         const DEFAULT_BANNERS = [
-            { id: 1, tag: "নতুন কালেকশন ২০২৬", title: "আধুনিক লাইফস্টাইল ও লাক্সারি স্টোর", subtitle: "১০০% অরিজিনাল পণ্য, পাশে স্লাইড করে ডিজাইন দেখা এবং স্মুথ প্রোডাক্ট ভিউ।", image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=80" },
+            { id: 1, tag: "নতুন কালেকশন ২০২৬", title: "আধুনিক লাইফস্টাইল ও লাক্সারি স্টোর", subtitle: "১০০% অরিজিনাল পণ্য, পাশে স্লাইড করে ডিজাইন দেখা এবং স্মুথ ফুলস্ক্রিন ভিউ।", image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=80" },
             { id: 2, tag: "স্পেশাল অফার", title: "প্রিমিয়াম গ্যাজেট ও স্মার্ট অ্যাক্সেসরিজ", subtitle: "সহজে সার্চ ও ক্যাটাগরি ফিল্টার করে খুঁজে নিন পছন্দের পণ্য।", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=80" },
             { id: 3, tag: "এক্সক্লুসিভ ফ্যাশন", title: "স্টাইলিশ ঘড়ি, ব্যাগ ও স্নিকার্স", subtitle: "প্রতিটি পণ্যের একাধিক ডিজাইন কার্ডেই স্লাইড করে দেখে বেছে নিন আপনার পছন্দেরটি।", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=80" }
         ];
@@ -670,7 +620,7 @@
             features: ["দ্রুত হোম ডেলিভারি", "১০০% অরিজিনাল", "ক্যাশ ও ডিজিটাল পে", "৭ দিনের রিটার্ন"],
             buttons: {
                 searchGo: "খুঁজুন", buyNow: "কিনুন", outOfStock: "স্টক নেই", addToBag: "ব্যাগে যোগ করুন",
-                frontSide: "ফ্রন্ট সাইড", backSide: "ব্যাক সাইড", checkout: "চেকআউট সম্পন্ন করুন →",
+                frontSide: "FRONT", backSide: "BACK", checkout: "চেকআউট সম্পন্ন করুন →",
                 confirmOrder: "অর্ডার কনফার্ম করুন", doneBtn: "ঠিক আছে", whatsappBtn: "WhatsApp-এ মেসেজ দিন"
             },
             footerDesc: "প্রিমিয়াম পণ্য ও সহজ অনলাইন শপিং অভিজ্ঞতা।",
@@ -678,12 +628,9 @@
             copyright: "© ২০২৬ AURELIA. সর্বস্বত্ব সংরক্ষিত।"
         };
 
-        let banners = [], products = [], settings = {}, orders = [], posts = [];
-        const DEFAULT_POSTS = [
-            { id: 201, title: "নতুন কালেকশন ও ফাস্ট ডেলিভারি আপডেট", category: "আপডেট", status: "published", excerpt: "আমাদের স্টোরে নতুন ডিজাইনের পণ্য যুক্ত হয়েছে এবং সারাদেশে দ্রুত ডেলিভারি চলছে।", content: "আমাদের স্টোরে নতুন ডিজাইনের পণ্য যুক্ত হয়েছে। অর্ডার করার পর দ্রুততম সময়ে ডেলিভারি নিশ্চিত করা হচ্ছে।", image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80", createdAt: new Date().toISOString() }
-        ];
+        let banners = [], products = [], settings = {}, orders = [];
         let draftSlides = [], activeUploadContext = null;
-        const SHOP_FILE_NAME = "index_2.html";
+        const SHOP_FILE_NAME = "index.html";
 
         function syncStorefrontLinks() {
             document.querySelectorAll('[data-shop-link="1"]').forEach(el => {
@@ -721,7 +668,7 @@
         async function syncCatalogToFirestore(notifySuccess = false) {
             try {
                 await setDoc(doc(db, "storeConfig", "main"), {
-                    banners, settings, products, posts, updatedAt: new Date().toISOString()
+                    banners, settings, products, updatedAt: new Date().toISOString()
                 }, { merge: true });
                 if (notifySuccess) showToast("সেভ হয়েছে ও কাস্টমার সাইটে আপডেট হয়েছে");
             } catch (_) {
@@ -836,9 +783,6 @@
             const savedSettings = readStorage(STORAGE_KEYS.settings, null);
             settings = { ...DEFAULT_SETTINGS, ...(savedSettings || {}), buttons: { ...DEFAULT_SETTINGS.buttons, ...((savedSettings && savedSettings.buttons) || {}) } };
             loadOrdersOnly();
-            const savedPosts = readStorage(STORAGE_KEYS.posts, null);
-            posts = Array.isArray(savedPosts) && savedPosts.length ? savedPosts : [...DEFAULT_POSTS];
-            writeStorage(STORAGE_KEYS.posts, posts);
             writeStorage(STORAGE_KEYS.banners, banners);
             writeStorage(STORAGE_KEYS.settings, settings);
         }
@@ -849,7 +793,6 @@
             const targetType = triggerBtn.dataset.uploadTarget;
             if (targetType === 'banner') activeUploadContext = { type: 'banner', inputEl: document.getElementById('bannerImageUrl'), previewEl: document.getElementById('bannerPreviewThumb'), statusEl: document.getElementById('bannerUploadStatus'), buttonEl: triggerBtn };
             else if (targetType === 'logo') activeUploadContext = { type: 'logo', inputEl: document.getElementById('txtLogoUrl'), previewEl: null, statusEl: document.getElementById('logoUploadStatus'), buttonEl: triggerBtn };
-            else if (targetType === 'post') activeUploadContext = { type: 'post', inputEl: document.getElementById('postImageUrl'), previewEl: document.getElementById('postPreviewThumb'), statusEl: document.getElementById('postUploadStatus'), buttonEl: triggerBtn };
             else if (targetType === 'slide-front' || targetType === 'slide-back') {
                 const idx = Number(triggerBtn.dataset.slideIdx), card = triggerBtn.closest('.slide-item-card'), isFront = targetType === 'slide-front';
                 activeUploadContext = { type: targetType, slideIdx: idx, fieldKey: isFront ? 'frontImage' : 'backImage', inputEl: card?.querySelector(isFront ? '.slide-front-input' : '.slide-back-input'), previewEl: card?.querySelector(isFront ? '.slide-front-prev' : '.slide-back-prev'), statusEl: card?.querySelector(isFront ? '.slide-front-status' : '.slide-back-status'), buttonEl: triggerBtn };
@@ -876,13 +819,11 @@
             orders: { title: "অর্ডারসমূহ", sub: "কাস্টমারের বিভাগ, উপজেলা, ঠিকানা ও অর্ডারকৃত পণ্যের তালিকা দেখুন" },
             banners: { title: "হিরো ব্যানার ম্যানেজমেন্ট", sub: "লিংক বা ছবি দিয়ে ব্যানার যোগ ও এডিট করুন" },
             products: { title: "পণ্য ও ক্যাটাগরি ম্যানেজমেন্ট", sub: "নতুন ক্যাটাগরি তৈরি, পুরাতন ক্যাটাগরি বাদ দেওয়া এবং পণ্য যোগ করুন" },
-            posts: { title: "পোস্ট ম্যানেজমেন্ট", sub: "কাস্টমার ওয়েবসাইটের জন্য নতুন পোস্ট তৈরি, এডিট ও প্রকাশ করুন" },
             texts: { title: "লোগো, বাটন ও লেখা", sub: "লোগো, সব বাটনের লেখা, WhatsApp ও অন্যান্য তথ্য বদলান" }
         };
         async function switchTab(tabName) {
             if (tabName === 'orders' || tabName === 'dashboard') { loadOrdersOnly(); await fetchOrdersFromFirestore(); renderOrdersList(); }
             if (tabName === 'products' || tabName === 'dashboard') { loadProductsOnly(); renderProductsTable(); refreshCategoryUI(); }
-            if (tabName === 'posts') { renderPostsTable(); }
             document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
             document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('active', panel.id === `tab-${tabName}`));
             const meta = TAB_META[tabName] || TAB_META.dashboard;
@@ -892,49 +833,108 @@
         }
         function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarBackdrop').classList.add('open'); }
         function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarBackdrop').classList.remove('open'); }
+
+        const adminWorkerBlob = new Blob([`
+            self.onmessage = function(e) {
+                const { type, orders = [], products = [], chunkSize = 250 } = e.data || {};
+                if (type === 'computeStats') {
+                    let revenue = 0;
+                    let totalStock = 0;
+                    let outOfStock = 0;
+                    for (let i = 0; i < orders.length; i += chunkSize) {
+                        const end = Math.min(i + chunkSize, orders.length);
+                        for (let j = i; j < end; j++) {
+                            const o = orders[j] || {};
+                            revenue += Number(o.total ?? o.subtotal ?? 0);
+                        }
+                    }
+                    for (let i = 0; i < products.length; i++) {
+                        const st = Number(products[i]?.stock ?? 0);
+                        totalStock += st;
+                        if (st <= 0) outOfStock++;
+                    }
+                    self.postMessage({ type: 'statsResult', revenue, ordersCount: orders.length, productsCount: products.length, totalStock, outOfStock });
+                }
+            };
+        `], { type: 'application/javascript' });
+        const adminWorker = typeof Worker !== 'undefined' ? new Worker(URL.createObjectURL(adminWorkerBlob)) : null;
+        let lastStatsFrameTime = 0;
+
+        if (adminWorker) {
+            adminWorker.onmessage = (e) => {
+                const d = e.data || {};
+                if (d.type !== 'statsResult') return;
+                requestAnimationFrame((now) => {
+                    const deltaTime = lastStatsFrameTime ? (now - lastStatsFrameTime) : 16.6;
+                    lastStatsFrameTime = now;
+                    const revEl = document.getElementById('statRevenue');
+                    const ordEl = document.getElementById('statOrders');
+                    const badgeEl = document.getElementById('navOrdersBadge');
+                    const prodEl = document.getElementById('statProducts');
+                    const banEl = document.getElementById('statBanners');
+                    const stEl = document.getElementById('statStock');
+                    const outEl = document.getElementById('statOutStock');
+                    if (ordEl && ordEl.textContent !== String(d.ordersCount)) ordEl.textContent = String(d.ordersCount);
+                    if (badgeEl && badgeEl.textContent !== String(d.ordersCount)) badgeEl.textContent = String(d.ordersCount);
+                    if (prodEl && prodEl.textContent !== String(d.productsCount)) prodEl.textContent = String(d.productsCount);
+                    if (banEl && banEl.textContent !== String(banners.length)) banEl.textContent = String(banners.length);
+                    if (stEl && stEl.textContent !== String(d.totalStock)) stEl.textContent = String(d.totalStock);
+                    if (outEl && outEl.textContent !== String(d.outOfStock)) outEl.textContent = String(d.outOfStock);
+                    const formattedRev = '৳ ' + Number(d.revenue || 0).toLocaleString('bn-BD');
+                    if (revEl && revEl.textContent !== formattedRev) revEl.textContent = formattedRev;
+                    void deltaTime;
+                });
+            };
+        }
         function updateStats() {
+            if (adminWorker) {
+                adminWorker.postMessage({ type: 'computeStats', orders, products, chunkSize: 250 });
+                return;
+            }
+            let totalRev = 0, totalStock = 0, outStock = 0;
+            for (let i = 0; i < orders.length; i++) totalRev += Number(orders[i]?.total ?? orders[i]?.subtotal ?? 0);
+            for (let i = 0; i < products.length; i++) {
+                const st = Number(products[i]?.stock) || 0;
+                totalStock += st;
+                if (st <= 0) outStock++;
+            }
             document.getElementById('statOrders').textContent = orders.length;
-            const totalRev = orders.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + Number(o.total ?? o.subtotal ?? 0), 0);
             document.getElementById('statRevenue').textContent = '৳ ' + totalRev.toLocaleString('bn-BD');
             document.getElementById('navOrdersBadge').textContent = orders.length;
             document.getElementById('statProducts').textContent = products.length;
             document.getElementById('statBanners').textContent = banners.length;
-            document.getElementById('statPosts').textContent = posts.length;
-            document.getElementById('navPostsBadge').textContent = posts.length;
-            document.getElementById('statStock').textContent = products.reduce((sum, p) => sum + (Number(p.stock) || 0), 0);
-            document.getElementById('statOutStock').textContent = products.filter(p => (Number(p.stock) || 0) <= 0).length;
+            document.getElementById('statStock').textContent = totalStock;
+            document.getElementById('statOutStock').textContent = outStock;
         }
 
-        async function updateOrderStatus(orderId, newStatus) {
-            orders = orders.map(o => o.orderId === orderId ? { ...o, status: newStatus } : o);
-            writeStorage(STORAGE_KEYS.orders, orders);
-            try { await setDoc(doc(db, "orders", String(orderId)), { status: newStatus }, { merge: true }); } catch (_) {}
-            showToast(`অর্ডার #${orderId} স্ট্যাটাস: ${newStatus}`);
-        }
         async function deleteSingleOrder(orderId) {
             orders = orders.filter(o => o.orderId !== orderId);
             writeStorage(STORAGE_KEYS.orders, orders);
             try { await deleteDoc(doc(db, "orders", String(orderId))); } catch (_) {}
             renderOrdersList(); updateStats(); showToast("অর্ডার মুছে ফেলা হয়েছে");
         }
+        let ordersRenderToken = 0;
         function renderOrdersList() {
-            const container = document.getElementById('ordersListContainer'); container.innerHTML = '';
+            const token = ++ordersRenderToken;
+            const container = document.getElementById('ordersListContainer');
+            container.innerHTML = '';
             if (!orders.length) { container.innerHTML = `<div style="text-align:center; padding:42px 16px; color:var(--text-muted);"><i class="ri-inbox-line" style="font-size:2.4rem; display:block; margin-bottom:8px; opacity:0.65;"></i>এখনও কোনো অর্ডার আসেনি।</div>`; return; }
-            orders.forEach(ord => {
-                const cust = ord.customer || {}, items = Array.isArray(ord.items) ? ord.items : [], statusVal = ord.status || 'Pending';
+            const CHUNK = 15;
+            let cursor = 0;
+            function appendChunk() {
+                if (token !== ordersRenderToken) return;
+                const frag = document.createDocumentFragment();
+                const end = Math.min(cursor + CHUNK, orders.length);
+                for (let i = cursor; i < end; i++) {
+                    const ord = orders[i];
+                const cust = ord.customer || {}, items = Array.isArray(ord.items) ? ord.items : [];
                 const totalVal = Number(ord.total ?? ord.subtotal ?? 0), shippingVal = Number(ord.shipping ?? 0), subtotalVal = Number(ord.subtotal ?? Math.max(0, totalVal - shippingVal));
                 const card = document.createElement('div'); card.className = 'order-card';
                 card.innerHTML = `
                     <div class="order-card-head">
                         <div><span class="order-id-badge">#${escapeHtml(ord.orderId || 'ORDER')}</span><span style="margin-left:10px; font-size:0.82rem; color:var(--text-muted);"><i class="ri-time-line"></i> ${escapeHtml(formatOrderDate(ord.createdAt))}</span></div>
-                        <div style="display:flex; align-items:center; gap:8px;">
+                        <div>
                             <span class="pill pill-ok">${escapeHtml(ord.paymentMethod || 'ক্যাশ অন ডেলিভারি')}</span>
-                            <select class="status-select" aria-label="অর্ডারের স্ট্যাটাস">
-                                <option value="Pending" ${statusVal === 'Pending' ? 'selected' : ''}>Pending</option>
-                                <option value="Confirmed" ${statusVal === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
-                                <option value="Delivered" ${statusVal === 'Delivered' ? 'selected' : ''}>Delivered</option>
-                                <option value="Cancelled" ${statusVal === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
-                            </select>
                         </div>
                     </div>
                     <div class="order-meta-grid">
@@ -950,15 +950,21 @@
                         <button type="button" class="btn btn-danger btn-sm del-order-btn"><i class="ri-delete-bin-line"></i> অর্ডার মুছুন</button>
                     </div>
                 `;
-                card.querySelector('.status-select').addEventListener('change', (e) => updateOrderStatus(ord.orderId, e.target.value));
                 card.querySelector('.del-order-btn').addEventListener('click', () => deleteSingleOrder(ord.orderId));
-                container.appendChild(card);
-            });
+                frag.appendChild(card);
+                }
+                container.appendChild(frag);
+                cursor = end;
+                if (cursor < orders.length) requestAnimationFrame(appendChunk);
+            }
+            requestAnimationFrame(appendChunk);
         }
         async function handleRefreshOrders() { await fetchOrdersFromFirestore(); renderOrdersList(); updateStats(); showToast("অর্ডার তালিকা আপডেট হয়েছে"); }
         document.getElementById('reloadOrdersBtn').addEventListener('click', handleRefreshOrders);
         document.getElementById('refreshOrdersTopBtn').addEventListener('click', handleRefreshOrders);
         document.getElementById('clearAllOrdersBtn').addEventListener('click', async () => {
+            if (!orders.length) { showToast("মুছে ফেলার মতো কোনো অর্ডার নেই"); return; }
+            if (!confirm("আপনি কি সত্যিই সব অর্ডার স্থায়ীভাবে মুছে ফেলতে চান?")) return;
             const oldOrders = [...orders]; orders = []; writeStorage(STORAGE_KEYS.orders, orders);
             try {
                 const batch = writeBatch(db);
@@ -1134,7 +1140,7 @@
                 buttons: {
                     searchGo: document.getElementById('btnTxtSearchGo').value.trim() || 'খুঁজুন', buyNow: document.getElementById('btnTxtBuyNow').value.trim() || 'কিনুন',
                     outOfStock: document.getElementById('btnTxtOutOfStock').value.trim() || 'স্টক নেই', addToBag: document.getElementById('btnTxtAddToBag').value.trim() || 'ব্যাগে যোগ করুন',
-                    frontSide: document.getElementById('btnTxtFrontSide').value.trim() || 'ফ্রন্ট সাইড', backSide: document.getElementById('btnTxtBackSide').value.trim() || 'ব্যাক সাইড',
+                    frontSide: document.getElementById('btnTxtFrontSide').value.trim() || 'FRONT', backSide: document.getElementById('btnTxtBackSide').value.trim() || 'BACK',
                     checkout: document.getElementById('btnTxtCheckout').value.trim() || 'চেকআউট সম্পন্ন করুন →', confirmOrder: document.getElementById('btnTxtConfirmOrder').value.trim() || 'অর্ডার কনফার্ম করুন',
                     doneBtn: 'ঠিক আছে', whatsappBtn: document.getElementById('btnTxtWhatsapp').value.trim() || 'WhatsApp-এ মেসেজ দিন'
                 },
@@ -1145,100 +1151,9 @@
             writeStorage(STORAGE_KEYS.settings, settings); syncCatalogToFirestore(true); showToast("সব লোগো, বাটন ও লেখা সেভ হয়েছে");
         });
 
-        function resetPostForm() {
-            document.getElementById('editPostId').value = '';
-            document.getElementById('postForm').reset();
-            document.getElementById('postPreviewThumb').src = '';
-            document.getElementById('postUploadStatus').textContent = '';
-            document.getElementById('postFormHeading').textContent = 'নতুন পোস্ট লিখুন';
-            document.getElementById('cancelPostEditBtn').style.display = 'none';
-        }
-        function editPost(id) {
-            const p = posts.find(item => String(item.id) === String(id)); if (!p) return;
-            document.getElementById('editPostId').value = p.id;
-            document.getElementById('postTitle').value = p.title || '';
-            document.getElementById('postCategory').value = p.category || '';
-            document.getElementById('postStatus').value = p.status || 'published';
-            document.getElementById('postImageUrl').value = p.image || '';
-            document.getElementById('postPreviewThumb').src = sanitizeUrl(p.image || '', '');
-            document.getElementById('postExcerpt').value = p.excerpt || '';
-            document.getElementById('postContent').value = p.content || '';
-            document.getElementById('postUploadStatus').textContent = '';
-            document.getElementById('postFormHeading').textContent = 'পোস্ট এডিট করুন';
-            document.getElementById('cancelPostEditBtn').style.display = 'inline-flex';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        async function deletePost(id) {
-            posts = posts.filter(item => String(item.id) !== String(id));
-            writeStorage(STORAGE_KEYS.posts, posts);
-            try { await deleteDoc(doc(db, "posts", String(id))); } catch (_) {}
-            syncCatalogToFirestore(true);
-            renderPostsTable(); updateStats();
-            showToast("পোস্ট মুছে ফেলা হয়েছে");
-        }
-        function renderPostsTable() {
-            const tbody = document.getElementById('postsTableBody'); if (!tbody) return;
-            tbody.innerHTML = '';
-            if (!posts.length) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">এখনও কোনো পোস্ট তৈরি করা হয়নি।</td></tr>`;
-                return;
-            }
-            posts.forEach(p => {
-                const thumb = sanitizeUrl(p.image || '', DEFAULT_BANNERS[0].image);
-                const isPub = (p.status || 'published') === 'published';
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><img src="${escapeHtml(thumb)}" alt="${escapeHtml(p.title)}" class="prod-thumb"></td>
-                    <td><strong>${escapeHtml(p.title)}</strong><div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${escapeHtml((p.excerpt || p.content || '').slice(0, 80))}</div></td>
-                    <td><span class="pill">${escapeHtml(p.category || 'সাধারণ')}</span></td>
-                    <td><span class="pill ${isPub ? 'pill-ok' : 'pill-low'}">${isPub ? 'Published' : 'Draft'}</span></td>
-                    <td><div class="action-btns"><button type="button" class="btn btn-secondary btn-sm edit-post-btn"><i class="ri-edit-line"></i> এডিট</button><button type="button" class="btn btn-danger btn-sm del-post-btn"><i class="ri-delete-bin-line"></i> ডিলিট</button></div></td>
-                `;
-                tr.querySelector('.edit-post-btn').addEventListener('click', () => editPost(p.id));
-                tr.querySelector('.del-post-btn').addEventListener('click', () => deletePost(p.id));
-                tbody.appendChild(tr);
-            });
-        }
-        document.getElementById('postImageUrl')?.addEventListener('input', (e) => {
-            const url = sanitizeUrl(e.target.value.trim(), '');
-            if (url) document.getElementById('postPreviewThumb').src = url;
-        });
-        document.getElementById('cancelPostEditBtn')?.addEventListener('click', resetPostForm);
-        document.getElementById('postForm')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const editId = document.getElementById('editPostId').value;
-            const title = document.getElementById('postTitle').value.trim();
-            const category = document.getElementById('postCategory').value.trim() || 'আপডেট';
-            const status = document.getElementById('postStatus').value || 'published';
-            const image = sanitizeUrl(document.getElementById('postImageUrl').value.trim(), '');
-            const excerpt = document.getElementById('postExcerpt').value.trim();
-            const content = document.getElementById('postContent').value.trim();
-            if (!title || !content) { showToast("শিরোনাম ও বিস্তারিত লেখা আবশ্যক", true); return; }
-            const postObj = {
-                id: editId ? String(editId) : String(Date.now()),
-                title, category, status, image,
-                excerpt: excerpt || content.slice(0, 120),
-                content,
-                text: content,
-                createdAt: editId ? (posts.find(x => String(x.id) === String(editId))?.createdAt || new Date().toISOString()) : new Date().toISOString(),
-                updatedAt: new Date().toISOString()
-            };
-            if (editId) {
-                posts = posts.map(item => String(item.id) === String(editId) ? { ...item, ...postObj } : item);
-            } else {
-                posts.unshift(postObj);
-            }
-            writeStorage(STORAGE_KEYS.posts, posts);
-            try { await setDoc(doc(db, "posts", String(postObj.id)), postObj, { merge: true }); } catch (_) {}
-            syncCatalogToFirestore(true);
-            renderPostsTable(); updateStats(); resetPostForm();
-            showToast(editId ? "পোস্ট আপডেট হয়েছে" : "নতুন পোস্ট প্রকাশিত হয়েছে");
-        });
-
         window.addEventListener('storage', (e) => {
             if (e.key === STORAGE_KEYS.orders) { loadOrdersOnly(); renderOrdersList(); updateStats(); }
             if (e.key === STORAGE_KEYS.products || e.key === STORAGE_KEYS.stock) { loadProductsOnly(); renderProductsTable(); refreshCategoryUI(); updateStats(); }
-            if (e.key === STORAGE_KEYS.posts) { const sp = readStorage(STORAGE_KEYS.posts, []); if (Array.isArray(sp)) { posts = sp; renderPostsTable(); updateStats(); } }
         });
 
         document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
@@ -1247,7 +1162,7 @@
         document.getElementById('sidebarCloseBtn').addEventListener('click', closeSidebar);
         document.getElementById('sidebarBackdrop').addEventListener('click', closeSidebar);
 
-        syncStorefrontLinks(); loadAllData(); renderOrdersList(); renderBanners(); renderProductsTable(); renderPostsTable(); refreshCategoryUI(); populateTextForm(); resetBannerForm(); resetProductForm(); resetPostForm(); updateStats();
+        syncStorefrontLinks(); loadAllData(); renderOrdersList(); renderBanners(); renderProductsTable(); refreshCategoryUI(); populateTextForm(); resetBannerForm(); resetProductForm(); updateStats();
     </script>
 </body>
 </html>
