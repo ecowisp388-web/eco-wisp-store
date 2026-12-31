@@ -272,7 +272,7 @@
             </nav>
 
             <div class="sidebar-foot">
-                <a href="index.html" data-shop-link="1" class="sidebar-link"><i class="ri-external-link-line"></i><span>লাইভ ওয়েবসাইট দেখুন</span></a>
+                <a href="eco_wisp_store.html" data-shop-link="1" class="sidebar-link"><i class="ri-external-link-line"></i><span>লাইভ ওয়েবসাইট দেখুন</span></a>
                 <button type="button" class="btn btn-secondary btn-sm" id="logoutAdminBtn"><i class="ri-logout-box-r-line"></i><span>লগআউট করুন</span></button>
             </div>
         </aside>
@@ -289,7 +289,7 @@
                 <div class="topbar-actions">
                     <span class="cloud-status-pill" id="cloudSyncBadge" title="Sync Active"><i class="ri-checkbox-circle-line"></i> Sync Ready</span>
                     <button type="button" class="btn btn-secondary btn-sm" id="refreshOrdersTopBtn"><i class="ri-refresh-line"></i><span>অর্ডার রিফ্রেশ</span></button>
-                    <a href="index.html" data-shop-link="1" class="btn btn-secondary btn-sm"><i class="ri-store-2-line"></i><span>শপ দেখুন</span></a>
+                    <a href="eco_wisp_store.html" data-shop-link="1" class="btn btn-secondary btn-sm"><i class="ri-store-2-line"></i><span>শপ দেখুন</span></a>
                 </div>
             </header>
 
@@ -630,7 +630,7 @@
 
         let banners = [], products = [], settings = {}, orders = [];
         let draftSlides = [], activeUploadContext = null;
-        const SHOP_FILE_NAME = "index.html";
+        const SHOP_FILE_NAME = "eco_wisp_store.html";
 
         function syncStorefrontLinks() {
             document.querySelectorAll('[data-shop-link="1"]').forEach(el => {
@@ -927,31 +927,31 @@
                 const end = Math.min(cursor + CHUNK, orders.length);
                 for (let i = cursor; i < end; i++) {
                     const ord = orders[i];
-                const cust = ord.customer || {}, items = Array.isArray(ord.items) ? ord.items : [];
-                const totalVal = Number(ord.total ?? ord.subtotal ?? 0), shippingVal = Number(ord.shipping ?? 0), subtotalVal = Number(ord.subtotal ?? Math.max(0, totalVal - shippingVal));
-                const card = document.createElement('div'); card.className = 'order-card';
-                card.innerHTML = `
-                    <div class="order-card-head">
-                        <div><span class="order-id-badge">#${escapeHtml(ord.orderId || 'ORDER')}</span><span style="margin-left:10px; font-size:0.82rem; color:var(--text-muted);"><i class="ri-time-line"></i> ${escapeHtml(formatOrderDate(ord.createdAt))}</span></div>
-                        <div>
-                            <span class="pill pill-ok">${escapeHtml(ord.paymentMethod || 'ক্যাশ অন ডেলিভারি')}</span>
+                    const cust = ord.customer || {}, items = Array.isArray(ord.items) ? ord.items : [];
+                    const totalVal = Number(ord.total ?? ord.subtotal ?? 0), shippingVal = Number(ord.shipping ?? 0), subtotalVal = Number(ord.subtotal ?? Math.max(0, totalVal - shippingVal));
+                    const card = document.createElement('div'); card.className = 'order-card';
+                    card.innerHTML = `
+                        <div class="order-card-head">
+                            <div><span class="order-id-badge">#${escapeHtml(ord.orderId || 'ORDER')}</span><span style="margin-left:10px; font-size:0.82rem; color:var(--text-muted);"><i class="ri-time-line"></i> ${escapeHtml(formatOrderDate(ord.createdAt))}</span></div>
+                            <div>
+                                <span class="pill pill-ok">${escapeHtml(ord.paymentMethod || 'ক্যাশ অন ডেলিভারি')}</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="order-meta-grid">
-                        <div><div><strong>কাস্টমারের নাম:</strong> ${escapeHtml(cust.name || '-')}</div><div><strong>মোবাইল নম্বর:</strong> ${escapeHtml(cust.phone || '-')}</div></div>
-                        <div><div><strong>বিভাগ:</strong> ${escapeHtml(cust.division || '-')}</div><div><strong>উপজেলা:</strong> ${escapeHtml(cust.upazila || '-')}</div></div>
-                        <div style="grid-column: 1 / -1;"><strong>বিস্তারিত ঠিকানা:</strong> ${escapeHtml(cust.address || '-')}</div>
-                    </div>
-                    <div class="table-wrap"><table class="order-items-table"><thead><tr><th>অর্ডারকৃত পণ্য</th><th>ডিজাইন</th><th>পরিমাণ</th><th>একক দাম</th><th>মোট</th></tr></thead><tbody>
-                        ${items.map(it => { const q = Number(it.qty || 1), pr = Number(it.price || 0), lt = Number(it.lineTotal ?? (q * pr)); return `<tr><td><strong>${escapeHtml(it.title || '')}</strong></td><td>${escapeHtml(it.variant || 'স্ট্যান্ডার্ড')}</td><td>${q}</td><td>৳ ${pr.toLocaleString('bn-BD')}</td><td><strong>৳ ${lt.toLocaleString('bn-BD')}</strong></td></tr>`; }).join('')}
-                    </tbody></table></div>
-                    <div class="order-card-foot">
-                        <div style="font-size:0.86rem; color:var(--text-muted);">সাবটোটাল: <strong>৳ ${subtotalVal.toLocaleString('bn-BD')}</strong> | ডেলিভারি: <strong>৳ ${shippingVal.toLocaleString('bn-BD')}</strong> | সর্বমোট: <strong style="color:var(--accent); font-size:1rem;">৳ ${totalVal.toLocaleString('bn-BD')}</strong></div>
-                        <button type="button" class="btn btn-danger btn-sm del-order-btn"><i class="ri-delete-bin-line"></i> অর্ডার মুছুন</button>
-                    </div>
-                `;
-                card.querySelector('.del-order-btn').addEventListener('click', () => deleteSingleOrder(ord.orderId));
-                frag.appendChild(card);
+                        <div class="order-meta-grid">
+                            <div><div><strong>কাস্টমারের নাম:</strong> ${escapeHtml(cust.name || '-')}</div><div><strong>মোবাইল নম্বর:</strong> ${escapeHtml(cust.phone || '-')}</div></div>
+                            <div><div><strong>বিভাগ:</strong> ${escapeHtml(cust.division || '-')}</div><div><strong>উপজেলা:</strong> ${escapeHtml(cust.upazila || '-')}</div></div>
+                            <div style="grid-column: 1 / -1;"><strong>বিস্তারিত ঠিকানা:</strong> ${escapeHtml(cust.address || '-')}</div>
+                        </div>
+                        <div class="table-wrap"><table class="order-items-table"><thead><tr><th>অর্ডারকৃত পণ্য</th><th>ডিজাইন</th><th>পরিমাণ</th><th>একক দাম</th><th>মোট</th></tr></thead><tbody>
+                            ${items.map(it => { const q = Number(it.qty || 1), pr = Number(it.price || 0), lt = Number(it.lineTotal ?? (q * pr)); return `<tr><td><strong>${escapeHtml(it.title || '')}</strong></td><td>${escapeHtml(it.variant || 'স্ট্যান্ডার্ড')}</td><td>${q}</td><td>৳ ${pr.toLocaleString('bn-BD')}</td><td><strong>৳ ${lt.toLocaleString('bn-BD')}</strong></td></tr>`; }).join('')}
+                        </tbody></table></div>
+                        <div class="order-card-foot">
+                            <div style="font-size:0.86rem; color:var(--text-muted);">সাবটোটাল: <strong>৳ ${subtotalVal.toLocaleString('bn-BD')}</strong> | ডেলিভারি: <strong>৳ ${shippingVal.toLocaleString('bn-BD')}</strong> | সর্বমোট: <strong style="color:var(--accent); font-size:1rem;">৳ ${totalVal.toLocaleString('bn-BD')}</strong></div>
+                            <button type="button" class="btn btn-danger btn-sm del-order-btn"><i class="ri-delete-bin-line"></i> অর্ডার মুছুন</button>
+                        </div>
+                    `;
+                    card.querySelector('.del-order-btn').addEventListener('click', () => deleteSingleOrder(ord.orderId));
+                    frag.appendChild(card);
                 }
                 container.appendChild(frag);
                 cursor = end;
